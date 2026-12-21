@@ -10,6 +10,7 @@
 
 - 修复非平凡缺陷
 - 交付新功能
+- 完成结构性重构
 - 得出结论的调研
 
 **不必写**：纯格式调整、一行小改、没有结论的过程性尝试。
@@ -32,7 +33,8 @@ docs/ai-logs/<YYYY-MM-DD>/<序号>-<英文短主题>.md
 # <标题：一句话概括本次工作>
 
 日期：YYYY-MM-DD
-类型：fix / feat / research
+类型：fix / feat / refactor / research
+分支/提交：<有代码改动时填 branch + 关键 commit；调研/文档类可省略>
 
 ## 背景现象
 
