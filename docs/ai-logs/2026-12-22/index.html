@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MySavefiles · 我的存档</title>
+<style>
+  :root{
+    --bg:#0d1017; --bg2:#121722; --surface:#1a202d; --surface2:#222a3a;
+    --border:#2b3446; --border2:#39445a;
+    --text:#e8ecf4; --text2:#a2adbf; --text3:#6f7a90;
+    --accent:#e8a857; --accent2:#f4c98a; --accent-dim:rgba(232,168,87,.14);
+    --want:#6c9cf5; --doing:#e8a857; --done:#58c08a; --abandoned:#8b8fa3;
+    --shadow:0 8px 30px rgba(0,0,0,.35);
+    --r:14px; --r-sm:9px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--text); font-size:14px; line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::-webkit-scrollbar{width:9px;height:9px}
+  ::-webkit-scrollbar-thumb{background:#333d51;border-radius:9px;border:2px solid var(--bg)}
+  ::-webkit-scrollbar-track{background:transparent}
+  svg{display:block}
+
+  /* ---------- App shell ---------- */
+  .app{display:flex;height:100vh;overflow:hidden}
+  .sidebar{
+    width:228px;flex:0 0 228px;background:var(--bg2);border-right:1px solid var(--border);
+    display:flex;flex-direction:column;padding:22px 14px 16px;
+  }
+  .brand{display:flex;align-items:center;gap:11px;padding:0 8px 22px}
+  .brand-mark{
+    width:38px;height:38px;border-radius:11px;flex:0 0 38px;
+    background:linear-gradient(145deg,var(--accent2),#c8813a);
+    display:grid;place-items:center;color:#2a1a08;box-shadow:0 4px 14px rgba(232,168,87,.3);
+  }
+  .brand-name{font-size:15px;font-weight:700;letter-spacing:.2px}
+  .brand-sub{font-size:10.5px;color:var(--text3);letter-spacing:1.4px;text-transform:uppercase;margin-top:1px}
+  .nav{display:flex;flex-direction:column;gap:4px}
+  .nav-label{font-size:10.5px;color:var(--text3);letter-spacing:1.5px;padding:14px 12px 6px;text-transform:uppercase}
+  .nav-item{
+    display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;
+    color:var(--text2);cursor:pointer;border:1px solid transparent;transition:.16s;user-select:none;
+  }
+  .nav-item:hover{background:var(--surface);color:var(--text)}
+  .nav-item.active{background:var(--accent-dim);color:var(--accent2);border-color:rgba(232,168,87,.22)}
+  .nav-item.active svg{color:var(--accent)}
+  .nav-item svg{width:18px;height:18px;flex:0 0 18px}
+  .nav-badge{margin-left:auto;font-size:11px;color:var(--text3);background:var(--surface);padding:1px 7px;border-radius:20px}
+  .nav-item.active .nav-badge{background:rgba(232,168,87,.16);color:var(--accent2)}
+  .side-foot{margin-top:auto;padding:12px 10px 0;border-top:1px solid var(--border)}
+  .save-state{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--text3)}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--done);box-shadow:0 0 8px rgba(88,192,138,.6)}
+  .save-path{font-family:ui-monospace,Consolas,monospace;font-size:10.5px;color:var(--text3);margin-top:6px;opacity:.7}
+
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .topbar{
+    height:64px;flex:0 0 64px;border-bottom:1px solid var(--border);
+    display:flex;align-items:center;gap:16px;padding:0 30px;background:rgba(13,16,23,.7);backdrop-filter:blur(8px);
+  }
+  .crumb{font-size:12px;color:var(--text3)}
+  .crumb b{color:var(--text);font-weight:600}
+  .topbar .spacer{flex:1}
+  .search{
+    display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);
+    border-radius:9px;padding:7px 11px;width:210px;color:var(--text3);transition:.16s;
+  }
+  .search:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+  .search input{border:0;background:transparent;color:var(--text);outline:0;width:100%;font-size:12.5px}
+  .search input::placeholder{color:var(--text3)}
+  .search svg{width:15px;height:15px;flex:0 0 15px}
+  .content{flex:1;overflow-y:auto;padding:30px 34px 60px}
+  .wrap{max-width:1180px;margin:0 auto}
+
+  /* ---------- Common ---------- */
+  .btn{
+    display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);background:var(--surface);
+    color:var(--text);padding:8px 14px;border-radius:9px;cursor:pointer;font-size:13px;transition:.16s;font-family:inherit;
+  }
+  .btn:hover{border-color:var(--border2);background:var(--surface2)}
+  .btn svg{width:15px;height:15px}
+  .btn.primary{background:linear-gradient(145deg,var(--accent),#cf8f42);color:#2a1a08;border-color:transparent;font-weight:600}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn.ghost{background:transparent}
+  .btn.sm{padding:5px 10px;font-size:12px}
+  .page-head{display:flex;align-items:flex-end;gap:14px;margin-bottom:24px;flex-wrap:wrap}
+  .page-title{font-size:23px;font-weight:700;letter-spacing:.3px}
+  .page-desc{color:var(--text3);font-size:12.5px;margin-top:4px}
+  .page-head .spacer{flex:1}
+  .section-title{font-size:15px;font-weight:600;margin:28px 0 14px;display:flex;align-items:center;gap:9px}
+  .section-title .line{width:3px;height:15px;background:var(--accent);border-radius:2px}
+  .section-title .count{font-size:11px;color:var(--text3);font-weight:400;background:var(--surface);padding:1px 8px;border-radius:20px}
+
+  /* ---------- Home ---------- */
+  .hero{
+    background:linear-gradient(120deg,#1b2230 0%,#1a202d 55%,#231d13 100%);
+    border:1px solid var(--border);border-radius:18px;padding:28px 30px;margin-bottom:8px;
+    display:flex;align-items:center;gap:22px;position:relative;overflow:hidden;
+  }
+  .hero::after{content:"";position:absolute;right:-40px;top:-60px;width:260px;height:260px;border-radius:50%;
+    background:radial-gradient(circle,rgba(232,168,87,.14),transparent 70%)}
+  .hero-icon{width:56px;height:56px;border-radius:15px;background:var(--accent-dim);border:1px solid rgba(232,168,87,.25);
+    display:grid;place-items:center;color:var(--accent);flex:0 0 56px;position:relative;z-index:1}
+  .hero-icon svg{width:27px;height:27px}
+  .hero h1{font-size:21px;font-weight:700;position:relative;z-index:1}
+  .hero p{color:var(--text2);font-size:13px;margin-top:5px;position:relative;z-index:1}
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0 8px}
+  .stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px 18px 16px}
+  .stat .num{font-size:28px;font-weight:700;line-height:1;letter-spacing:.5px}
+  .stat .lbl{font-size:12px;color:var(--text3);margin-top:9px}
+  .stat .bar{height:3px;border-radius:3px;margin-top:14px;background:var(--border)}
+  .stat .bar i{display:block;height:100%;border-radius:3px}
+  .entry-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .entry{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px;
+    cursor:pointer;transition:.18s;display:flex;gap:14px;align-items:flex-start;
+  }
+  .entry:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:var(--shadow)}
+  .entry .ic{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;flex:0 0 42px}
+  .entry .ic svg{width:20px;height:20px}
+  .entry h3{font-size:14.5px;font-weight:600}
+  .entry p{font-size:11.5px;color:var(--text3);margin-top:4px;line-height:1.5}
+  .entry .arrow{margin-left:auto;color:var(--text3);align-self:center}
+  .entry .arrow svg{width:16px;height:16px}
+
+  /* ---------- Toolbar ---------- */
+  .toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+  .tabs{display:flex;gap:3px;background:var(--surface);border:1px solid var(--border);padding:3px;border-radius:10px}
+  .tab{padding:6px 13px;border-radius:7px;font-size:12.5px;color:var(--text2);cursor:pointer;border:0;background:transparent;transition:.14s;font-family:inherit;white-space:nowrap}
+  .tab:hover{color:var(--text)}
+  .tab.active{background:var(--surface2);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+  .seg{display:flex;border:1px solid var(--border);border-radius:9px;overflow:hidden}
+  .seg button{padding:6px 11px;background:var(--surface);border:0;color:var(--text3);cursor:pointer;font-size:12px;font-family:inherit;display:flex;align-items:center;gap:6px}
+  .seg button+button{border-left:1px solid var(--border)}
+  .seg button.active{background:var(--accent-dim);color:var(--accent2)}
+  .seg svg{width:14px;height:14px}
+  .select{
+    background:var(--surface);border:1px solid var(--border);color:var(--text2);border-radius:9px;
+    padding:7px 11px;font-size:12.5px;font-family:inherit;cursor:pointer;outline:0;
+  }
+  .select:focus{border-color:var(--accent)}
+  .toolbar .spacer{flex:1}
+
+  /* ---------- Shelf cards ---------- */
+  .group{margin-bottom:30px}
+  .group-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .group-head .pill{font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px}
+  .group-head .gname{font-size:14px;font-weight:600}
+  .group-head .gline{flex:1;height:1px;background:var(--border)}
+  .group-head .gnum{font-size:11px;color:var(--text3)}
+  .grid{display:grid;gap:16px}
+  .grid.compact{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+  .grid.sparse{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+
+  .wcard{cursor:pointer;transition:.18s}
+  .wcard:hover{transform:translateY(-3px)}
+  .wcard:hover .cover{box-shadow:0 12px 26px rgba(0,0,0,.5);border-color:var(--border2)}
+  .cover{
+    position:relative;border-radius:11px;overflow:hidden;border:1px solid var(--border);
+    box-shadow:var(--shadow);transition:.18s;display:grid;place-items:center;text-align:center;padding:12px;
+  }
+  .cover::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 18%,rgba(255,255,255,.18),transparent 55%)}
+  .cover::after{content:"";position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(transparent,rgba(0,0,0,.45))}
+  .cover .ct{position:relative;z-index:2;color:#fff;font-weight:800;line-height:1.15;text-shadow:0 2px 8px rgba(0,0,0,.5);letter-spacing:.5px}
+  .cover .cs{position:relative;z-index:2;color:rgba(255,255,255,.72);font-size:9px;letter-spacing:2px;text-transform:uppercase;margin-top:6px}
+  .cover.portrait{aspect-ratio:2/3}
+  .cover.landscape{aspect-ratio:16/10}
+  .cover.square{aspect-ratio:1/1}
+  .cover .type-tag{position:absolute;z-index:3;top:8px;left:8px;font-size:9.5px;padding:2px 7px;border-radius:20px;background:rgba(0,0,0,.5);color:#e9edf5;backdrop-filter:blur(4px)}
+  .cover .status-dot{position:absolute;z-index:3;top:8px;right:8px;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.4)}
+  .cover .rating-badge{position:absolute;z-index:3;bottom:8px;right:8px;background:rgba(0,0,0,.62);color:var(--accent2);font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;backdrop-filter:blur(4px)}
+
+  .compact .wtitle{margin-top:9px;font-size:12.5px;font-weight:600;height:36px;line-height:18px;overflow:hidden;
+    -webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 100%);mask-image:linear-gradient(to bottom,#000 55%,transparent 100%)}
+  .compact .sub{font-size:10.5px;color:var(--text3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  .sparse .wcard{display:flex;gap:15px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:13px;align-items:stretch}
+  .sparse .wcard:hover{border-color:var(--border2);background:var(--surface2)}
+  .sparse .cover{width:96px;flex:0 0 96px;align-self:stretch}
+  .sparse .cover .ct{font-size:13px}
+  .sparse .info{flex:1;min-width:0;display:flex;flex-direction:column;padding:3px 0}
+  .sparse .info h4{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sparse .info .orig{font-size:11px;color:var(--text3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sparse .info .brief{font-size:11.5px;color:var(--text2);margin-top:9px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .sparse .info .foot{margin-top:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:8px}
+  .tag{font-size:10px;color:var(--text2);background:var(--surface2);border:1px solid var(--border);padding:2px 8px;border-radius:20px}
+  .st-badge{font-size:10px;font-weight:600;padding:2px 9px;border-radius:20px}
+
+  .empty{text-align:center;color:var(--text3);padding:50px 0;font-size:13px}
+  .empty svg{width:40px;height:40px;margin:0 auto 12px;opacity:.4}
+
+  /* ---------- Table (work page) ---------- */
+  .table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+  .table th{text-align:left;font-size:11px;color:var(--text3);font-weight:500;padding:12px 14px;background:var(--bg2);border-bottom:1px solid var(--border);white-space:nowrap}
+  .table td{padding:10px 14px;border-bottom:1px solid var(--border);font-size:12.5px;vertical-align:middle}
+  .table tr:last-child td{border-bottom:0}
+  .table tbody tr{cursor:pointer;transition:.12s}
+  .table tbody tr:hover{background:var(--surface2)}
+  .tcell-title{display:flex;align-items:center;gap:10px}
+  .tcell-title .mini{width:30px;height:42px;border-radius:5px;flex:0 0 30px;display:grid;place-items:center;color:#fff;font-size:8px;font-weight:700;text-align:center;overflow:hidden;padding:2px}
+  .tcell-title b{font-weight:600}
+  .tcell-title small{display:block;color:var(--text3);font-size:10.5px;font-weight:400}
+  .type-icon{display:inline-flex;align-items:center;gap:5px;color:var(--text2)}
+  .type-icon svg{width:14px;height:14px}
+  .st-select{font-size:11px;padding:3px 8px;border-radius:6px;border:1px solid var(--border);background:var(--bg2);color:var(--text2);font-family:inherit;cursor:pointer}
+  .row-act{display:flex;gap:5px}
+  .icon-btn{width:28px;height:28px;border-radius:7px;border:1px solid var(--border);background:var(--bg2);color:var(--text3);display:grid;place-items:center;cursor:pointer}
+  .icon-btn:hover{color:var(--text);border-color:var(--border2)}
+  .icon-btn svg{width:14px;height:14px}
+
+  /* ---------- Detail ---------- */
+  .back{display:inline-flex;align-items:center;gap:6px;color:var(--text3);font-size:12.5px;cursor:pointer;margin-bottom:20px}
+  .back:hover{color:var(--text)}
+  .back svg{width:15px;height:15px}
+  .detail-hero{display:flex;gap:26px;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:26px;position:relative;overflow:hidden}
+  .detail-hero .bigcover{width:180px;flex:0 0 180px;aspect-ratio:2/3;border-radius:12px;display:grid;place-items:center;text-align:center;padding:18px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+  .detail-hero .bigcover::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 15%,rgba(255,255,255,.2),transparent 55%)}
+  .detail-hero .bigcover .ct{position:relative;color:#fff;font-size:22px;font-weight:800;line-height:1.12;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+  .detail-hero .bigcover .cs{position:relative;color:rgba(255,255,255,.7);font-size:9px;letter-spacing:3px;margin-top:10px;text-transform:uppercase}
+  .detail-main{flex:1;min-width:0}
+  .detail-main .kind{font-size:11px;color:var(--accent);letter-spacing:1px;text-transform:uppercase;font-weight:600}
+  .detail-main h1{font-size:27px;font-weight:700;margin:7px 0 4px}
+  .detail-main .alias{font-size:12.5px;color:var(--text3)}
+  .detail-main .brief{font-size:13px;color:var(--text2);line-height:1.7;margin-top:16px;max-width:620px}
+  .detail-actions{display:flex;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap}
+  .st-picker{display:flex;gap:4px;background:var(--bg2);border:1px solid var(--border);padding:3px;border-radius:9px}
+  .st-picker button{font-size:12px;padding:5px 12px;border-radius:6px;border:0;background:transparent;color:var(--text3);cursor:pointer;font-family:inherit}
+  .st-picker button.on{color:#fff;font-weight:600}
+  .meta-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px 26px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px 22px;margin-top:16px}
+  .meta-item{display:flex;gap:12px;font-size:12.5px;align-items:flex-start}
+  .meta-item .k{color:var(--text3);width:62px;flex:0 0 62px}
+  .meta-item .v{color:var(--text);flex:1}
+  .people{display:flex;flex-wrap:wrap;gap:6px}
+  .people span{background:var(--surface2);border:1px solid var(--border);padding:2px 9px;border-radius:20px;font-size:11.5px;color:var(--text2)}
+  .log-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;margin-bottom:12px;position:relative}
+  .log-top{display:flex;align-items:center;gap:12px;margin-bottom:9px}
+  .log-score{font-size:15px;font-weight:700;color:var(--accent);display:flex;align-items:baseline;gap:1px}
+  .log-score small{font-size:10px;color:var(--text3);font-weight:400}
+  .log-date{font-size:11px;color:var(--text3)}
+  .log-text{font-size:13px;color:var(--text2);line-height:1.7}
+  .detail-cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:16px}
+
+  /* ---------- Modal / Form ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(5,7,11,.7);backdrop-filter:blur(4px);z-index:50;display:none;align-items:flex-start;justify-content:center;padding:6vh 20px;overflow-y:auto}
+  .overlay.open{display:flex}
+  .modal{background:var(--bg2);border:1px solid var(--border2);border-radius:16px;width:100%;max-width:560px;box-shadow:0 24px 70px rgba(0,0,0,.6);overflow:hidden}
+  .modal-head{display:flex;align-items:center;gap:10px;padding:18px 22px;border-bottom:1px solid var(--border)}
+  .modal-head h3{font-size:16px;font-weight:600}
+  .modal-head .x{margin-left:auto;color:var(--text3);cursor:pointer;width:28px;height:28px;display:grid;place-items:center;border-radius:7px}
+  .modal-head .x:hover{background:var(--surface);color:var(--text)}
+  .modal-body{padding:22px}
+  .modal-foot{padding:16px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:12px;color:var(--text2);margin-bottom:6px;font-weight:500}
+  .field input,.field textarea,.field select{
+    width:100%;background:var(--surface);border:1px solid var(--border);border-radius:9px;color:var(--text);
+    padding:9px 11px;font-size:13px;font-family:inherit;outline:0;resize:vertical;
+  }
+  .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+  .field textarea{min-height:78px;line-height:1.6}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .hint{font-size:11px;color:var(--text3);margin-top:5px}
+  .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--surface2);border:1px solid var(--border2);
+    padding:11px 18px;border-radius:10px;font-size:12.5px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;z-index:99}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ---------- Setting ---------- */
+  .set-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px 22px;margin-bottom:14px}
+  .set-card h3{font-size:14.5px;font-weight:600;display:flex;align-items:center;gap:9px}
+  .set-card h3 .ic{width:30px;height:30px;border-radius:8px;background:var(--accent-dim);color:var(--accent);display:grid;place-items:center}
+  .set-card h3 .ic svg{width:16px;height:16px}
+  .set-card p{font-size:12px;color:var(--text3);margin:8px 0 14px 39px;line-height:1.6}
+  .set-card .body{margin-left:39px}
+  .vocab-group{margin-bottom:18px}
+  .vocab-group h4{font-size:12.5px;color:var(--text2);margin-bottom:9px;display:flex;align-items:center;gap:8px}
+  .vocab-group h4 span{font-size:10px;color:var(--text3);font-weight:400}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;background:var(--surface2);border:1px solid var(--border);padding:4px 10px;border-radius:20px;color:var(--text2)}
+  .chip .rm{cursor:pointer;color:var(--text3);font-size:13px;line-height:1}
+  .chip .rm:hover{color:#e06b6b}
+  .chip.add{border-style:dashed;color:var(--accent);cursor:pointer;background:transparent}
+  .chip.add:hover{background:var(--accent-dim)}
+  .data-row{display:flex;gap:12px;flex-wrap:wrap}
+  .data-box{flex:1;min-width:180px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px}
+  .data-box .lbl{font-size:11px;color:var(--text3)}
+  .data-box .val{font-size:17px;font-weight:700;margin-top:5px}
+
+  @media(max-width:900px){
+    .sidebar{width:64px;flex-basis:64px;padding:16px 8px}
+    .brand-name,.brand-sub,.nav-label,.nav-item span,.nav-badge,.side-foot{display:none}
+    .brand{justify-content:center;padding:0 0 18px}
+    .nav-item{justify-content:center;padding:11px}
+    .content{padding:22px 18px 50px}
+    .stat-grid{grid-template-columns:repeat(2,1fr)}
+    .entry-grid,.detail-cols,.meta-grid{grid-template-columns:1fr}
+    .detail-hero{flex-direction:column}
+    .detail-hero .bigcover{width:140px;flex-basis:140px;align-self:center}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7c0-2 3.6-3 8-3s8 1 8 3-3.6 3-8 3-8-1-8-3Z"/><path d="M4 7v10c0 2 3.6 3 8 3s8-1 8-3V7"/><path d="M4 12c0 2 3.6 3 8 3s8-1 8-3"/></svg>
+      </div>
+      <div><div class="brand-name">MySavefiles</div><div class="brand-sub">my archive</div></div>
+    </div>
+    <nav class="nav">
+      <div class="nav-label">档案室</div>
+      <div class="nav-item" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>总览</span></div>
+      <div class="nav-item" data-nav="shelf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14"/><path d="M4 19a2 2 0 0 0 2 2h14"/><path d="M8 7h8M8 11h8M8 15h5"/></svg><span>我的架子</span><span class="nav-badge" id="nav-shelf-count">0</span></div>
+      <div class="nav-item" data-nav="work"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg><span>作品库</span><span class="nav-badge" id="nav-work-count">0</span></div>
+      <div class="nav-label">系统</div>
+      <div class="nav-item" data-nav="setting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.56 1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.88 1.7 1.7 0 0 0-1.56-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.65 8.6a1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.88.34H9a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.88V9a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg><span>设置</span></div>
+    </nav>
+    <div class="side-foot">
+      <div class="save-state"><span class="dot"></span> 存档已保存 · 本地</div>
+      <div class="save-path">~/mysavefile.json</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb">档案室 / <b id="crumb-current">总览</b></div>
+      <div class="spacer"></div>
+      <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4-4"/></svg><input id="global-search" placeholder="搜索作品 / 标签…" /></div>
+      <button class="btn primary" data-action="new-work"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>录入作品</button>
+    </header>
+    <div class="content"><div class="wrap" id="page"></div></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ MOCK DATA ============ */
+const TYPE = {
+  book:{name:'书籍',icon:'M4 19V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z'},
+  video:{name:'视频',icon:'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm5 0v14M15 5v14'},
+  game:{name:'游戏',icon:'M6 8h12a3 3 0 0 1 3 3v6a2 2 0 0 1-3.5 1.3L16 17H8l-1.5 1.3A2 2 0 0 1 3 17v-6a3 3 0 0 1 3-3Zm2 6h1m-1-2h1m8-3v2m-1-1h2'},
+  audio:{name:'音频',icon:'M9 18V6l10-2v12M9 9l10-2M6 18a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm10-2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z'}
+};
+const STATUS = {
+  want:{color:'var(--want)',bg:'rgba(108,156,245,.14)',fg:'#8fb5ff'},
+  doing:{color:'var(--doing)',bg:'rgba(232,168,87,.14)',fg:'#f0be7e'},
+  done:{color:'var(--done)',bg:'rgba(88,192,138,.14)',fg:'#7ed6a5'},
+  abandoned:{color:'var(--abandoned)',bg:'rgba(139,143,163,.14)',fg:'#b3b7c7'}
+};
+const LABELS = {
+  book:{want:'想读',doing:'在读',done:'读完',abandoned:'弃读'},
+  video:{want:'想看',doing:'在看',done:'看完',abandoned:'弃番'},
+  game:{want:'想玩',doing:'在玩',done:'通关',abandoned:'弃坑'},
+  audio:{want:'想听',doing:'在听',done:'听完',abandoned:'弃听'}
+};
+const GROUPS = [
+  {k:'doing',name:'进行中'},{k:'want',name:'想看 / 想玩'},
+  {k:'done',name:'已完成'},{k:'abandoned',name:'已搁置'}
+];
+
+function grad(name){
+  let h=0;for(const c of (name||'?'))h=(h*31+c.charCodeAt(0))%360;
+  const h2=(h+38)%360;
+  return `linear-gradient(145deg,hsl(${h} 42% 38%),hsl(${h2} 48% 15%))`;
+}
+const W = [
+  {id:1,type:'book',title:'三体',original:'三体',translated:'The Three-Body Problem',alias:['地球往事'],status:'done',rating:9,
+   categories:['文本'],style:['国风','科幻'],genre:['文学'],tags:['科幻','硬核','刘慈欣'],
+   brief:'一位物理学家的讲座牵出横跨数十年的谜团，三体文明与地球文明的对峙缓缓展开。',author:'刘慈欣',producer:'—',
+   start:'2006年',last:'2010年',serialize:'已完结',amount:'约 30 万字',characters:['叶文洁','罗辑','汪淼','智子'],
+   detail:'"给岁月以文明，而不是给文明以岁月。"读完三部曲后久久无法平静，黑暗森林法则重塑了我看宇宙的方式。',
+   logs:[{rating:10,date:'2026-11-02',text:'重读 trilogy，第二遍依然震撼。黑暗森林那段在地铁上读完，抬头看窗外都觉得不一样了。'},
+         {rating:9,date:'2026-06-18',text:'第一部铺陈略慢，但从ETO聚会之后就停不下来。'} ]},
+
+  {id:2,type:'book',title:'百年孤独',original:'Cien años de soledad',translated:'One Hundred Years of Solitude',alias:[],status:'doing',rating:null,
+   categories:['文本'],style:['魔幻现实'],genre:['文学','经典'],tags:['拉美','家族史'],
+   brief:'布恩迪亚家族七代人的兴衰，马孔多小镇从诞生到被飓风抹去，一部波澜壮阔的史诗。',author:'加西亚·马尔克斯',producer:'—',
+   start:'1967年',last:'—',serialize:'已完结',amount:'约 26 万字',characters:['何塞·阿尔卡蒂奥','奥雷里亚诺','美人飞升'],
+   detail:'人名重复到让人眩晕，但正是这种循环感构成了宿命的主题。读得慢，想抄句子。',logs:[]},
+
+  {id:3,type:'book',title:'置身事内',original:'置身事内',translated:'',alias:[],status:'want',rating:null,
+   categories:['文本'],style:['现实'],genre:['出版'],tags:['经济','中国政府','通俗易懂'],
+   brief:'以地方政府投融资为主线，理解中国经济运行的底层逻辑。',author:'兰小欢',producer:'—',
+   start:'2021年',last:'—',serialize:'已完结',amount:'约 20 万字',characters:[],detail:'',logs:[]},
+
+  {id:4,type:'book',title:'克拉拉与太阳',original:'Klara and the Sun',translated:'',alias:[],status:'done',rating:7,
+   categories:['文本'],style:['英伦风','科幻'],genre:['文学'],tags:['石黑一雄','AI'],
+   brief:'一个人工智能女孩克拉拉观察人类世界，用她的方式理解爱、牺牲与不可替代性。',author:'石黑一雄',producer:'—',
+   start:'2021年',last:'—',serialize:'已完结',amount:'约 18 万字',characters:['克拉拉','乔西'],
+   detail:'克制的叙述，结尾那句关于"独一无二"的话值得反复咀嚼。',logs:[{rating:7,date:'2026-03-11',text:'温柔又忧伤。克拉拉仰望太阳的样子一直在脑海里。'}]},
+
+  {id:5,type:'video',title:'进击的巨人 最终季',original:'進撃の巨人',translated:'Attack on Titan',alias:['巨人'],status:'done',rating:10,
+   categories:['动漫'],style:['日系','黑暗'],genre:[],tags:['热血','剧情','完结','谏山创'],
+   brief:'人类与巨人的战争迎来终章，艾伦的宿命与自由之翼最终落地。',author:'谏山创',producer:'MAPPA',
+   start:'2013年',last:'2023年',serialize:'已完结',amount:'共 94 话',characters:['艾伦','三笠','阿尔敏'],
+   detail:'等了十年的结局。有人不满，但对我而言这十年与角色一同成长的记忆无可替代。',
+   logs:[{rating:10,date:'2026-09-20',text:'看完最终季 Part2，哭了。从高三追到工作，谢谢你们，艾伦、三笠、阿尔敏。'}]},
+
+  {id:6,type:'video',title:'星际穿越',original:'Interstellar',translated:'',alias:[],status:'done',rating:9,
+   categories:['电影'],style:['美墨','科幻'],genre:[],tags:['诺兰','硬科幻','亲情'],
+   brief:'地球面临末日，前宇航员库珀穿越虫洞为人类寻找新家园，时间与爱的命题交织。',author:'克里斯托弗·诺兰',producer:'派拉蒙',
+   start:'2014年',last:'—',serialize:'已完结',amount:'169 分钟',characters:['库珀','墨菲','布兰德'],
+   detail:'五维空间那段每次看都头皮发麻。汉斯·季默的管风琴配乐是神来之笔。',
+   logs:[{rating:9,date:'2026-08-05',text:'第 N 刷，依然被"爱是唯一能穿越时空的东西"击中。'}]},
+
+  {id:7,type:'video',title:'葬送的芙莉莲',original:'葬送のフリーレン',translated:'Frieren: Beyond Journey\'s End',alias:[],status:'doing',rating:9,
+   categories:['动漫'],style:['日系','治愈'],genre:[],tags:['奇幻','慢热','豆瓣高分'],
+   brief:'勇者一行人打倒魔王后，精灵魔法师芙莉莲在漫长的岁月中重新理解"短暂"的人类。',author:'山田钟人',producer:'MADHOUSE',
+   start:'2023年',last:'连载中',serialize:'连载中',amount:'更新至 28 话',characters:['芙莉莲','菲伦','休塔尔克'],
+   detail:'节奏很慢，但每一集都在讲时间与告别。适合一个人安静看。',logs:[]},
+
+  {id:8,type:'video',title:'最后生还者 第一季',original:'The Last of Us',translated:'',alias:['美国末日'],status:'want',rating:null,
+   categories:['剧集'],style:['美墨','末世'],genre:[],tags:['改编','丧尸'],
+   brief:'末日幸存者乔尔护送少女艾莉穿越废土，一段关于失去与守护的旅程。',author:'克雷格·麦辛',producer:'HBO',
+   start:'2023年',last:'—',serialize:'已完结',amount:'9 集',characters:['乔尔','艾莉'],detail:'',logs:[]},
+
+  {id:9,type:'game',title:'艾尔登法环',original:'Elden Ring',translated:'',alias:['老头环'],status:'done',rating:10,
+   categories:['动作角色','开放世界'],style:['西幻','黑暗'],genre:[],tags:['魂系','开放世界','宫崎英高','TGA年度'],
+   brief:'在交界地扮演褪色者，收集法环碎片，挑战半神，揭开世界的真相。',author:'宫崎英高',producer:'FromSoftware',
+   start:'2022年2月',last:'2024年2月',serialize:'已完结',amount:'约 120 小时',characters:['褪色者','梅琳娜','拉塔恩','玛莲妮亚'],
+   detail:'探索欲被彻底点燃。第一次走进黄金树根部的地下城时，那种震撼至今难忘。',
+   logs:[{rating:10,date:'2026-01-28',text:'108 小时白金。玛莲妮亚打了两天，通关瞬间手都在抖。年度游戏。'},
+         {rating:9,date:'2025-11-10',text:'前期被劝退，学会看地图找洞窟后整个世界打开了。'}]},
+
+  {id:10,type:'game',title:'博德之门 3',original:'Baldur\'s Gate 3',translated:'',alias:['BG3'],status:'doing',rating:9,
+   categories:['角色扮演'],style:['西幻'],genre:[],tags:['CRPG','D&D','剧情','自由度'],
+   brief:'被灵吸怪寄生后踏上旅程，在费伦大陆做出无数影响世界的选择。',author:'Swen Vincke',producer:'Larian Studios',
+   start:'2023年8月',last:'连载中',serialize:'已发售',amount:'约 60 小时',characters:['影心','阿斯代伦','盖尔','莱埃泽尔'],
+   detail:'每个 NPC 都有回应，选择真的有后果。一周目进行中，已经舍不得随便开新档。',logs:[]},
+
+  {id:11,type:'game',title:'星露谷物语',original:'Stardew Valley',translated:'',alias:['星露谷'],status:'doing',rating:8,
+   categories:['模拟经营'],style:['像素','治愈'],genre:[],tags:['种田','休闲','独立游戏'],
+   brief:'继承爷爷的农场，在星露谷种地、钓鱼、社交，把荒地打造成理想家园。',author:'ConcernedApe',producer:'—',
+   start:'2016年',last:'连载中',serialize:'已发售',amount:'约 90 小时',characters:['农夫','塞巴斯蒂安','刘易斯'],
+   detail:'电子榨菜。睡前种种田看剧情，是治愈工作日的固定仪式。',logs:[]},
+
+  {id:12,type:'game',title:'只狼：影逝二度',original:'Sekiro: Shadows Die Twice',translated:'',alias:['只狼'],status:'abandoned',rating:null,
+   categories:['动作'],style:['日系','忍者'],genre:[],tags:['魂系','高难度','苇名'],
+   brief:'独臂忍者踏上复仇之路，在战国乱世中挑战强敌。',author:'宫崎英高',producer:'FromSoftware',
+   start:'2019年',last:'—',serialize:'已完结',amount:'约 20 小时',characters:['狼','九郎','弦一郎'],
+   detail:'卡在剑圣一心，搁置了。弹反的手感是我玩过最好的，以后或许会回来。',logs:[]},
+
+  {id:13,type:'game',title:'黑神话：悟空',original:'Black Myth: Wukong',translated:'',alias:[],status:'want',rating:null,
+   categories:['动作角色'],style:['国风'],genre:[],tags:['国产','神话','期待'],
+   brief:'以中国神话为背景的动作角色扮演游戏，扮演天命人踏上取经之路。',author:'游戏科学',producer:'游戏科学',
+   start:'2024年8月',last:'—',serialize:'已发售',amount:'—',characters:['天命人','孙悟空'],detail:'',logs:[]},
+
+  {id:14,type:'audio',title:'三体·广播剧',original:'三体 广播剧',translated:'',alias:[],status:'done',rating:8,
+   categories:['广播剧'],style:['科幻'],genre:[],tags:['演播','通勤'],
+   brief:'三体小说改编广播剧，声音演绎黑暗森林的宏大叙事。',author:'—',producer:'喜马拉雅',
+   start:'—',last:'—',serialize:'已完结',amount:'共 146 集',characters:['叶文洁','罗辑'],
+   detail:'通勤路上听完，声音表演很有代入感。',logs:[{rating:8,date:'2026-04-22',text:'配乐和音效很用心，罗辑的演播尤其出色。'}]}
+];
+
+const VOCAB = {
+  categories:['文本','漫画','动漫','电影','剧集','综艺','纪录片','动作角色','模拟经营'],
+  style:['日系','国风','西幻','英伦风','美墨','黑暗','治愈','科幻','像素'],
+  genre:['名著','经典','轻小说','文学','出版','网文'],
+  tags:['科幻','开放世界','魂系','高难度','剧情','治愈','国产','通勤','豆瓣高分']
+};
+
+/* ============ STATE ============ */
+const state={page:'home',type:'all',status:'all',view:'compact',q:'',sort:'updated',detail:null};
+const $=s=>document.querySelector(s);
+const pageEl=$('#page');
+
+function label(w,s){return (LABELS[w.type]||LABELS.book)[s]||s;}
+function statusPill(w,s){
+  const c=STATUS[s];
+  return `<span class="st-badge" style="background:${c.bg};color:${c.fg}">${label(w,s)}</span>`;
+}
+function coverHTML(w,cls='portrait',extra=''){
+  const sz=cls==='portrait'?'28px':cls==='square'?'24px':'20px';
+  return `<div class="cover ${cls}" style="background:${grad(w.title)}" ${extra}>
+    <span class="type-tag">${TYPE[w.type].name}</span>
+    ${w.status?`<span class="status-dot" style="background:${STATUS[w.status].color}"></span>`:''}
+    ${w.rating?`<span class="rating-badge">★ ${w.rating}</span>`:''}
+    <div><div class="ct" style="font-size:${sz}">${w.title}</div>
+    ${w.translated?`<div class="cs">${w.translated.slice(0,18)}</div>`:''}</div>
+  </div>`;
+}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200);}
+
+/* ============ RENDER ============ */
+function render(){
+  const titles={home:'总览',shelf:'我的架子',work:'作品库',setting:'设置',detail:'作品详情'};
+  $('#crumb-current').textContent=titles[state.page]||'总览';
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.nav===state.page||(state.page==='detail'&&n.dataset.nav==='shelf')));
+  $('#nav-shelf-count').textContent=W.filter(w=>w.status).length;
+  $('#nav-work-count').textContent=W.length;
+  ({home:renderHome,shelf:renderShelf,work:renderWork,setting:renderSetting,detail:renderDetail})[state.page]();
+  pageEl.scrollTop=0;
+}
+
+function renderHome(){
+  const inShelf=W.filter(w=>w.status).length;
+  const done=W.filter(w=>w.status==='done').length;
+  const logs=W.reduce((a,w)=>a+w.logs.length,0);
+  const recent=[];
+  W.forEach(w=>w.logs.forEach(l=>recent.push({w,l})));
+  recent.sort((a,b)=>b.l.date.localeCompare(a.l.date));
+  const entries=[
+    {nav:'work',color:'#6c9cf5',bg:'rgba(108,156,245,.14)',title:'作品库',desc:'全部作品总表 · 录入与设置状态',icon:'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z M14 2v6h6'},
+    {nav:'shelf',color:'#e8a857',bg:'rgba(232,168,87,.14)',title:'我的架子',desc:'compact / sparse 两种陈列视图',icon:'M4 19V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14 M8 7h8M8 11h8M8 15h5'},
+    {nav:'setting',color:'#58c08a',bg:'rgba(88,192,138,.14)',title:'设置',desc:'录入 · 词库 · 导出 / 导入存档',icon:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z M19 12a7 7 0 0 0-.1-1l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L14.5 3h-4l-.3 2.5a7 7 0 0 0-1.7 1l-2.4-1-2 3.4L6 10a7 7 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.3 2.5h4l.3-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6a7 7 0 0 0 .1-1Z'}
+  ];
+  pageEl.innerHTML=`
+    <div class="hero">
+      <div class="hero-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7c0-2 3.6-3 8-3s8 1 8 3-3.6 3-8 3-8-1-8-3Z"/><path d="M4 7v10c0 2 3.6 3 8 3s8-1 8-3V7"/><path d="M4 12c0 2 3.6 3 8 3s8-1 8-3"/></svg></div>
+      <div><h1>欢迎回到你的存档</h1><p>把看过、玩过、听过的每一部作品，都握在自己手里。数据是你的真实文件，换台电脑复制即走。</p></div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat"><div class="num">${W.length}</div><div class="lbl">作品档案</div><div class="bar"><i style="width:80%;background:var(--accent)"></i></div></div>
+      <div class="stat"><div class="num" style="color:var(--doing)">${W.filter(w=>w.status==='doing').length}</div><div class="lbl">进行中</div><div class="bar"><i style="width:45%;background:var(--doing)"></i></div></div>
+      <div class="stat"><div class="num" style="color:var(--done)">${done}</div><div class="lbl">已完成</div><div class="bar"><i style="width:64%;background:var(--done)"></i></div></div>
+      <div class="stat"><div class="num" style="color:var(--want)">${logs}</div><div class="lbl">体验记录</div><div class="bar"><i style="width:55%;background:var(--want)"></i></div></div>
+    </div>
+    <div class="section-title"><span class="line"></span>快速前往</div>
+    <div class="entry-grid">
+      ${entries.map(e=>`<div class="entry" data-nav="${e.nav}">
+        <div class="ic" style="background:${e.bg};color:${e.color}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${e.icon}"/></svg></div>
+        <div><h3>${e.title}</h3><p>${e.desc}</p></div>
+        <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></div>
+      </div>`).join('')}
+    </div>
+    <div class="section-title"><span class="line"></span>最近记录 <span class="count">${recent.length} 条</span></div>
+    <div class="detail-cols">
+      <div>${recent.slice(0,4).map(r=>`<div class="log-item">
+        <div class="log-top"><span class="log-score">${r.l.rating??'—'}<small> / 10</small></span>
+          <span class="st-badge" style="background:${TYPE[r.w.type]? 'var(--surface2)':''};color:var(--text2)">${r.w.title}</span>
+          <span class="log-date" style="margin-left:auto">${r.l.date}</span></div>
+        <div class="log-text">${r.l.text}</div></div>`).join('')||'<div class="empty">还没有记录，去作品详情写下第一条吧。</div>'}</div>
+      <div class="set-card" style="margin:0">
+        <h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>关于存档</h3>
+        <p style="margin-left:39px">三层结构：<b style="color:var(--text2)">work</b> 存作品档案，<b style="color:var(--text2)">shelf</b> 存当前状态，<b style="color:var(--text2)">log</b> 存体验流水。状态原地改，感想追加写，互不干扰。</p>
+        <p style="margin-left:39px">没有账号、没有云端同步——<b style="color:var(--accent2)">换电脑 = 复制文件</b>，这就是"存档"的意义。</p>
+      </div>
+    </div>`;
+}
+
+function filtered(){
+  let list=W.filter(w=>w.status);
+  if(state.type!=='all')list=list.filter(w=>w.type===state.type);
+  if(state.status!=='all')list=list.filter(w=>w.status===state.status);
+  if(state.q)list=list.filter(w=>(w.title+w.original+w.translated+w.tags.join('')).toLowerCase().includes(state.q.toLowerCase()));
+  return list;
+}
+function renderShelf(){
+  const list=filtered();
+  const typeTabs=[['all','全部'],...Object.keys(TYPE).map(k=>[k,TYPE[k].name])];
+  const statusTabs=[['all','全部状态'],...GROUPS.map(g=>[g.k,label(W.find(w=>w.type==='book')||{},g.k)])];
+  const groups=state.status!=='all'?GROUPS.filter(g=>g.k===state.status):GROUPS;
+  pageEl.innerHTML=`
+    <div class="page-head"><div><div class="page-title">我的架子</div><div class="page-desc">按状态陈列 · compact 网格 / sparse 列表两种视图</div></div>
+      <div class="spacer"></div>
+      <div class="seg">
+        <button class="${state.view==='compact'?'active':''}" data-action="view" data-v="compact" title="紧凑"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>紧凑</button>
+        <button class="${state.view==='sparse'?'active':''}" data-action="view" data-v="sparse" title="宽裕"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="6"/><rect x="3" y="14" width="18" height="6"/></svg>宽裕</button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div class="tabs">${typeTabs.map(([k,n])=>`<button class="tab ${state.type===k?'active':''}" data-action="type" data-v="${k}">${n}</button>`).join('')}</div>
+      <select class="select" data-action="status">${statusTabs.map(([k,n])=>`<option value="${k}" ${state.status===k?'selected':''}>${n}</option>`).join('')}</select>
+      <div class="spacer"></div>
+      <div style="color:var(--text3);font-size:12px">共 ${list.length} 部在架</div>
+    </div>
+    ${groups.map(g=>{
+      const items=list.filter(w=>w.status===g.k);
+      if(!items.length)return '';
+      const c=STATUS[g.k];
+      return `<div class="group">
+        <div class="group-head"><span class="pill" style="background:${c.bg};color:${c.fg}">${label(W.find(w=>w.type==='book')||{},g.k)}</span>
+          <span class="gname">${g.name}</span><div class="gline"></div><span class="gnum">${items.length} 部</span></div>
+        <div class="grid ${state.view}">
+          ${items.map(w=>state.view==='compact'?`
+            <div class="wcard" data-detail="${w.id}">
+              ${coverHTML(w,'portrait')}
+              <div class="wtitle">${w.title}</div>
+              <div class="sub">${w.rating?'★ '+w.rating:(w.author||TYPE[w.type].name)}</div>
+            </div>`:`
+            <div class="wcard" data-detail="${w.id}">
+              ${coverHTML(w,'portrait')}
+              <div class="info"><h4>${w.title}</h4><div class="orig">${w.translated||w.original}</div>
+                <div class="brief">${w.brief||'暂无简介'}</div>
+                <div class="foot">${statusPill(w,w.status)}${w.tags.slice(0,3).map(t=>`<span class="tag">${t}</span>`).join('')}
+                  ${w.rating?`<span style="margin-left:auto;color:var(--accent);font-size:12px;font-weight:700">★ ${w.rating}</span>`:''}</div>
+              </div>
+            </div>`).join('')}
+        </div></div>`;
+    }).join('')||`<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14"/><path d="M8 7h8M8 11h8"/></svg>这里空空的，给作品设置一个状态就会上架。</div>`}`;
+}
+
+function renderWork(){
+  let list=[...W];
+  if(state.type!=='all')list=list.filter(w=>w.type===state.type);
+  if(state.q)list=list.filter(w=>(w.title+w.original+w.tags.join('')).toLowerCase().includes(state.q.toLowerCase()));
+  const order={doing:0,want:1,done:2,abandoned:3,none:4};
+  list.sort((a,b)=>state.sort==='status'?(order[a.status||'none']-order[b.status||'none']):b.id-a.id);
+  const typeTabs=[['all','全部'],...Object.keys(TYPE).map(k=>[k,TYPE[k].name])];
+  pageEl.innerHTML=`
+    <div class="page-head"><div><div class="page-title">作品库</div><div class="page-desc">全部作品总表 · 未设状态的作品只保留档案，不在架上</div></div>
+      <div class="spacer"></div>
+      <button class="btn" data-action="sort">${state.sort==='status'?'按状态':'按最近'}</button>
+      <button class="btn primary" data-action="new-work"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>录入作品</button>
+    </div>
+    <div class="toolbar"><div class="tabs">${typeTabs.map(([k,n])=>`<button class="tab ${state.type===k?'active':''}" data-action="type" data-v="${k}">${n}</button>`).join('')}</div>
+      <div class="spacer"></div><div style="color:var(--text3);font-size:12px">${list.length} 部档案</div></div>
+    <table class="table">
+      <thead><tr><th>作品</th><th>类型</th><th>分类 / 标签</th><th>状态</th><th>评分</th><th>记录</th><th style="text-align:right">操作</th></tr></thead>
+      <tbody>${list.map(w=>`<tr data-detail="${w.id}">
+        <td><div class="tcell-title"><div class="mini" style="background:${grad(w.title)}">${w.title.slice(0,4)}</div>
+          <div><b>${w.title}</b><small>${w.original||'—'}</small></div></div></td>
+        <td><span class="type-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${TYPE[w.type].icon}"/></svg>${TYPE[w.type].name}</span></td>
+        <td><div style="display:flex;gap:5px;flex-wrap:wrap">${w.tags.slice(0,2).map(t=>`<span class="tag">${t}</span>`).join('')||'<span style="color:var(--text3)">—</span>'}</div></td>
+        <td><select class="st-select" data-status-of="${w.id}" style="${w.status?`color:${STATUS[w.status].fg};border-color:${STATUS[w.status].color}55`:''}">
+          <option value="" ${!w.status?'selected':''}>未上架</option>
+          ${GROUPS.map(g=>`<option value="${g.k}" ${w.status===g.k?'selected':''}>${label(w,g.k)}</option>`).join('')}
+        </select></td>
+        <td>${w.rating?`<span style="color:var(--accent);font-weight:700">★ ${w.rating}</span>`:'<span style="color:var(--text3)">—</span>'}</td>
+        <td><span style="color:var(--text3)">${w.logs.length} 条</span></td>
+        <td><div class="row-act" style="justify-content:flex-end">
+          <div class="icon-btn" data-detail="${w.id}" title="详情"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></div>
+          <div class="icon-btn" data-action="edit" data-id="${w.id}" title="编辑"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></div>
+        </div></td>
+      </tr>`).join('')}</tbody>
+    </table>`;
+}
+
+function renderDetail(){
+  const w=W.find(x=>x.id===state.detail);
+  if(!w){state.page='shelf';return render();}
+  const stPicker=`<div class="st-picker">
+    ${GROUPS.map(g=>`<button data-action="set-status" data-id="${w.id}" data-s="${g.k}" class="${w.status===g.k?'on':''}"
+      style="${w.status===g.k?`background:${STATUS[g.k].color}`:''}">${label(w,g.k)}</button>`).join('')}
+    ${w.status?`<button data-action="set-status" data-id="${w.id}" data-s="">下架</button>`:''}
+  </div>`;
+  const meta=[
+    ['原作名',w.original||'—'],['译名',w.translated||'—'],['别名',w.alias.join(' / ')||'—'],
+    ['作者',w.author||'—'],['制作方',w.producer||'—'],
+    ['分类',(w.categories||[]).join(' · ')||'—'],['风格',(w.style||[]).join(' · ')||'—'],
+    ['体裁',(w.genre||[]).join(' · ')||'—'],['连载/发售',w.serialize||'—'],['内容量',w.amount||'—']
+  ];
+  pageEl.innerHTML=`
+    <div class="back" data-nav="shelf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>返回架子</div>
+    <div class="detail-hero">
+      <div class="bigcover" style="background:${grad(w.title)}"><div><div class="ct">${w.title}</div><div class="cs">${TYPE[w.type].name}</div></div></div>
+      <div class="detail-main">
+        <div class="kind">${TYPE[w.type].name} · 档案</div>
+        <h1>${w.title}</h1>
+        <div class="alias">${w.original}${w.translated?' · '+w.translated:''}</div>
+        <div class="brief">${w.brief||'暂无简介'}</div>
+        <div class="detail-actions">${stPicker}
+          ${w.status?statusPill(w,w.status):'<span class="tag">未上架 · 纯档案</span>'}
+          <button class="btn sm" data-action="new-log" data-id="${w.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>写记录</button>
+        </div>
+      </div>
+    </div>
+    <div class="section-title"><span class="line"></span>档案信息</div>
+    <div class="meta-grid">
+      ${meta.map(([k,v])=>`<div class="meta-item"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('')}
+      <div class="meta-item"><span class="k">标签</span><span class="v"><div class="people">${w.tags.map(t=>`<span>${t}</span>`).join('')||'—'}</div></span></div>
+      <div class="meta-item"><span class="k">角色</span><span class="v"><div class="people">${(w.characters||[]).map(t=>`<span>${t}</span>`).join('')||'—'}</div></span></div>
+    </div>
+    ${w.detail?`<div class="section-title"><span class="line"></span>备注</div>
+      <div class="set-card" style="margin:0"><p style="margin:0;color:var(--text2);font-size:13px;line-height:1.8">${w.detail}</p></div>`:''}
+    <div class="section-title"><span class="line"></span>体验记录 <span class="count">${w.logs.length} 条 · 有感而发才写</span></div>
+    ${w.logs.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(l=>`<div class="log-item">
+      <div class="log-top"><span class="log-score">${l.rating??'—'}<small> / 10</small></span><span class="log-date">${l.date}</span></div>
+      <div class="log-text">${l.text}</div></div>`).join('')||'<div class="empty">还没有记录。追更短记、通关总评、二周目感想，都可以各写一条。</div>'}`;
+}
+
+function renderSetting(){
+  pageEl.innerHTML=`
+    <div class="page-head"><div><div class="page-title">设置</div><div class="page-desc">录入作品 · 维护词库 · 管理存档文件</div></div></div>
+    <div class="set-card">
+      <h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>录入作品</h3>
+      <p>手动录入一部作品档案。设置状态即入架；不设状态则只留在作品库。</p>
+      <div class="body"><button class="btn primary" data-action="new-work">打开录入表单</button></div>
+    </div>
+    <div class="set-card">
+      <h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.6 13.4A8 8 0 1 0 12 20v-3a5 5 0 1 1 4.5-7.2"/><path d="M12 8v6M9 11h6"/></svg></span>词库管理</h3>
+      <p>分类 / 风格 / 体裁 / 标签均为"预设词库点选 + 当场扩充"，词库本身也是存档数据，随文件一起迁移。</p>
+      <div class="body">
+        ${Object.keys(VOCAB).map(k=>`<div class="vocab-group"><h4>${k==='genre'?'体裁':k==='categories'?'分类':k==='style'?'风格':'标签'} <span>${VOCAB[k].length} 个词条</span></h4>
+          <div class="chips">${VOCAB[k].map((v,i)=>`<span class="chip">${v}<span class="rm" data-action="rm-vocab" data-k="${k}" data-i="${i}">×</span></span>`).join('')}
+          <span class="chip add" data-action="add-vocab" data-k="${k}">+ 新增</span></div></div>`).join('')}
+      </div>
+    </div>
+    <div class="set-card">
+      <h3><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></span>存档文件</h3>
+      <p>数据主权：存档就是一个真实 JSON 文件，封面 base64 内嵌。导出后复制文件到新电脑，导入即完整恢复。</p>
+      <div class="body">
+        <div class="data-row" style="margin-bottom:14px">
+          <div class="data-box"><div class="lbl">作品档案</div><div class="val">${W.length}</div></div>
+          <div class="data-box"><div class="lbl">在架作品</div><div class="val">${W.filter(w=>w.status).length}</div></div>
+          <div class="data-box"><div class="lbl">体验记录</div><div class="val">${W.reduce((a,w)=>a+w.logs.length,0)}</div></div>
+          <div class="data-box"><div class="lbl">存档格式</div><div class="val" style="font-size:14px">v1.0 · JSON</div></div>
+        </div>
+        <div class="data-row"><button class="btn primary" data-action="export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v3h16v-3"/></svg>一键导出</button>
+          <button class="btn" data-action="import"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3m0 0 4 4m-4-4L8 7"/><path d="M4 17v3h16v-3"/></svg>一键导入</button>
+          <span class="hint" style="align-self:center;margin:0">导入前会先自动备份当前存档（.bak）</span></div>
+      </div>
+    </div>`;
+}
+
+/* ============ MODALS ============ */
+function openModal(html){$('#modal').innerHTML=html;$('#overlay').classList.add('open');}
+function closeModal(){$('#overlay').classList.remove('open');}
+
+function workForm(w){
+  w=w||{};
+  const opts=sel=>Object.keys(TYPE).map(k=>`<option value="${k}" ${w.type===k?'selected':''}>${TYPE[k].name}</option>`).join('');
+  openModal(`<div class="modal-head"><h3>${w.id?'编辑作品':'录入作品'}</h3><div class="x" data-action="close">×</div></div>
+    <div class="modal-body">
+      <div class="field-row"><div class="field"><label>媒体类型</label><select id="f-type">${opts()}</select></div>
+        <div class="field"><label>状态（留空 = 不上架）</label><select id="f-status"><option value="">未上架</option>
+          ${GROUPS.map(g=>`<option value="${g.k}" ${w.status===g.k?'selected':''}>${label(w,g.k)}</option>`).join('')}</select></div></div>
+      <div class="field"><label>标题 *</label><input id="f-title" value="${w.title||''}" placeholder="如：三体" /></div>
+      <div class="field-row"><div class="field"><label>原作名</label><input id="f-original" value="${w.original||''}" /></div>
+        <div class="field"><label>译名</label><input id="f-translated" value="${w.translated||''}" /></div></div>
+      <div class="field"><label>别名（逗号分隔）</label><input id="f-alias" value="${(w.alias||[]).join('，')}" /></div>
+      <div class="field"><label>简介</label><textarea id="f-brief" placeholder="一句话介绍这部作品…">${w.brief||''}</textarea></div>
+      <div class="field-row"><div class="field"><label>作者</label><input id="f-author" value="${w.author||''}" /></div>
+        <div class="field"><label>制作方</label><input id="f-producer" value="${w.producer||''}" /></div></div>
+      <div class="field"><label>标签（逗号分隔，可从词库点选扩充）</label><input id="f-tags" value="${(w.tags||[]).join('，')}" placeholder="科幻，开放世界" />
+        <div class="hint">可用词库：${VOCAB.tags.slice(0,6).join(' / ')}…</div></div>
+    </div>
+    <div class="modal-foot"><button class="btn ghost" data-action="close">取消</button>
+      <button class="btn primary" data-action="save-work" data-id="${w.id||''}">保存档案</button></div>`);
+}
+function logForm(id){
+  const w=W.find(x=>x.id===id);
+  openModal(`<div class="modal-head"><h3>写记录 · ${w.title}</h3><div class="x" data-action="close">×</div></div>
+    <div class="modal-body">
+      <div class="field"><label>评分（1-10，可留空）</label><input id="l-rating" type="number" min="1" max="10" placeholder="例如 9" /></div>
+      <div class="field"><label>感想 *（非空，长短不限）</label><textarea id="l-text" placeholder="追更短记、通关总评、二周目感想…"></textarea>
+        <div class="hint">date 自动生成为录入当天。没话说就不写——评分也等有话时一起写。</div></div>
+    </div>
+    <div class="modal-foot"><button class="btn ghost" data-action="close">取消</button>
+      <button class="btn primary" data-action="save-log" data-id="${id}">保存记录</button></div>`);
+}
+
+/* ============ EVENTS ============ */
+document.addEventListener('click',e=>{
+  const nav=e.target.closest('[data-nav]');
+  if(nav){state.page=nav.dataset.nav;render();return;}
+  const d=e.target.closest('[data-detail]');
+  if(d && !e.target.closest('[data-action]') && !e.target.closest('select,input,textarea')){state.detail=+d.dataset.detail;state.page='detail';render();return;}
+  const el=e.target.closest('[data-action]');
+  if(!el)return;
+  const a=el.dataset.action,v=el.dataset.v,id=el.dataset.id;
+  if(a==='view'){state.view=v;render();}
+  else if(a==='type'){state.type=v;render();}
+  else if(a==='sort'){state.sort=state.sort==='status'?'updated':'status';render();}
+  else if(a==='new-work'){workForm();}
+  else if(a==='edit'){workForm(W.find(x=>x.id===+id));}
+  else if(a==='close'){closeModal();}
+  else if(a==='set-status'){
+    const w=W.find(x=>x.id===+id);w.status=el.dataset.s||null;if(!w.status)w.rating=null;render();toast(w.status?`已设为「${label(w,w.status)}」· 在架`:'已下架，退回纯档案');
+  }
+  else if(a==='new-log'){logForm(+id);}
+  else if(a==='rm-vocab'){VOCAB[el.dataset.k].splice(+el.dataset.i,1);render();toast('已移除词条');}
+  else if(a==='add-vocab'){
+    const val=prompt('输入新词条：');if(val&&val.trim()){VOCAB[el.dataset.k].push(val.trim());render();toast('已加入词库');}
+  }
+  else if(a==='save-work'){
+    const title=$('#f-title').value.trim();if(!title){alert('请填写标题');return;}
+    const tags=$('#f-tags').value.split(/[,，]/).map(s=>s.trim()).filter(Boolean);
+    tags.forEach(t=>{if(!VOCAB.tags.includes(t))VOCAB.tags.push(t);});
+    const data={title,type:$('#f-type').value,status:$('#f-status').value||null,
+      original:$('#f-original').value.trim(),translated:$('#f-translated').value.trim(),
+      alias:$('#f-alias').value.split(/[,，]/).map(s=>s.trim()).filter(Boolean),
+      brief:$('#f-brief').value.trim(),author:$('#f-author').value.trim(),producer:$('#f-producer').value.trim(),
+      tags,categories:[],style:[],genre:[],characters:[],detail:'',rating:null,logs:[]};
+    if(id){Object.assign(W.find(x=>x.id===+id),data);}else{W.push({id:Math.max(...W.map(x=>x.id))+1,...data});}
+    closeModal();state.page='work';render();toast(id?'档案已更新':'已录入作品档案');
+  }
+  else if(a==='save-log'){
+    const text=$('#l-text').value.trim();if(!text){alert('感想不能为空——没话说就不写记录');return;}
+    const rating=$('#l-rating').value?Math.min(10,Math.max(1,+$('#l-rating').value)):null;
+    const w=W.find(x=>x.id===+id);
+    w.logs.push({rating,date:new Date().toISOString().slice(0,10),text});
+    if(rating)w.rating=rating;
+    closeModal();render();toast('记录已追加');
+  }
+  else if(a==='export'){
+    const blob=new Blob([JSON.stringify({version:'1.0',works:W,vocab:VOCAB},null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='mysavefile.json';link.click();URL.revokeObjectURL(url);
+    toast('存档已导出为 mysavefile.json');
+  }
+  else if(a==='import'){
+    const inp=document.createElement('input');inp.type='file';inp.accept='.json';
+    inp.onchange=()=>{const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{
+      try{const d=JSON.parse(r.result);if(!d.works)throw 0;W.length=0;d.works.forEach(x=>W.push(x));
+        if(d.vocab)Object.keys(d.vocab).forEach(k=>VOCAB[k]=d.vocab[k]);render();toast('存档导入成功');}
+      catch(e){alert('存档格式无法识别，已拒绝加载（不会覆盖当前文件）');}};r.readAsText(f);};inp.click();
+  }
+});
+document.addEventListener('change',e=>{
+  if(e.target.dataset.action==='status'){state.status=e.target.value;render();}
+  const so=e.target.dataset.statusOf;
+  if(so){const w=W.find(x=>x.id===+so);w.status=e.target.value||null;render();toast(w.status?`已设为「${label(w,w.status)}」`:'已下架');}
+});
+$('#global-search').addEventListener('input',e=>{state.q=e.target.value.trim();
+  if(state.page==='home'||state.page==='detail'||state.page==='setting'){state.page=state.q?'work':'home';}
+  render();});
+$('#overlay').addEventListener('click',e=>{if(e.target===$('#overlay'))closeModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+render();
+</script>
+</body>
+</html>
