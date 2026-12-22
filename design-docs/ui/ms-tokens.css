@@ -1,0 +1,287 @@
+/* ============================================================
+   MySavefiles UI · ms-tokens.css
+   唯一视觉事实源。纯 CSS，零依赖，零网络请求。
+   体系参考 KunUI @kungal/ui-tokens：7 语义色 × 11 级 OKLCH 色阶、
+   5 档圆角、统一尺寸刻度、z-index 分层、动效 token、暗色翻转。
+   组件样式(ms-ui.css)只消费此处变量，不得写死颜色/圆角/时长/层级。
+   ============================================================ */
+
+:root{
+  /* ---------- 1. 色阶生成器：感知均匀梯度 ---------- */
+  /* 明度 L 与彩度系数 C，暗色模式下整条数组翻转即可让 77 个色阶自动翻转 */
+  --ms-l50:.972;  --ms-l100:.945; --ms-l200:.888; --ms-l300:.820;
+  --ms-l400:.748; --ms-l500:.680; --ms-l600:.600; --ms-l700:.515;
+  --ms-l800:.425; --ms-l900:.335; --ms-l950:.245;
+
+  --ms-c50:.25; --ms-c100:.45; --ms-c200:.65; --ms-c300:.82;
+  --ms-c400:.95; --ms-c500:1;  --ms-c600:1;   --ms-c700:.90;
+  --ms-c800:.78; --ms-c900:.65; --ms-c950:.50;
+
+  /* ---------- 2. 7 个语义色的基准色相 / 彩度 ---------- */
+  --ms-primary-h:75;   --ms-primary-c:.13;    /* 琥珀金 · 存档 */
+  --ms-secondary-h:305; --ms-secondary-c:.13; /* 淡紫 · ACGN 点缀 */
+  --ms-success-h:150;  --ms-success-c:.15;    /* 绿 · 完成 */
+  --ms-warning-h:55;   --ms-warning-c:.16;    /* 橙 · 进行中 */
+  --ms-danger-h:15;    --ms-danger-c:.19;     /* 玫红 · 危险/坏档 */
+  --ms-info-h:250;     --ms-info-c:.14;       /* 蓝 · 想看 */
+  --ms-default-h:250;  --ms-default-c:.015;   /* 中性灰 · 搁置 */
+
+  /* ---------- 3. 11 级色阶（每色 11 级，共 77 个） ---------- */
+  --ms-primary-50:  oklch(var(--ms-l50)  calc(var(--ms-primary-c)*var(--ms-c50))  var(--ms-primary-h));
+  --ms-primary-100: oklch(var(--ms-l100) calc(var(--ms-primary-c)*var(--ms-c100)) var(--ms-primary-h));
+  --ms-primary-200: oklch(var(--ms-l200) calc(var(--ms-primary-c)*var(--ms-c200)) var(--ms-primary-h));
+  --ms-primary-300: oklch(var(--ms-l300) calc(var(--ms-primary-c)*var(--ms-c300)) var(--ms-primary-h));
+  --ms-primary-400: oklch(var(--ms-l400) calc(var(--ms-primary-c)*var(--ms-c400)) var(--ms-primary-h));
+  --ms-primary-500: oklch(var(--ms-l500) calc(var(--ms-primary-c)*var(--ms-c500)) var(--ms-primary-h));
+  --ms-primary-600: oklch(var(--ms-l600) calc(var(--ms-primary-c)*var(--ms-c600)) var(--ms-primary-h));
+  --ms-primary-700: oklch(var(--ms-l700) calc(var(--ms-primary-c)*var(--ms-c700)) var(--ms-primary-h));
+  --ms-primary-800: oklch(var(--ms-l800) calc(var(--ms-primary-c)*var(--ms-c800)) var(--ms-primary-h));
+  --ms-primary-900: oklch(var(--ms-l900) calc(var(--ms-primary-c)*var(--ms-c900)) var(--ms-primary-h));
+  --ms-primary-950: oklch(var(--ms-l950) calc(var(--ms-primary-c)*var(--ms-c950)) var(--ms-primary-h));
+
+  --ms-secondary-50:  oklch(var(--ms-l50)  calc(var(--ms-secondary-c)*var(--ms-c50))  var(--ms-secondary-h));
+  --ms-secondary-100: oklch(var(--ms-l100) calc(var(--ms-secondary-c)*var(--ms-c100)) var(--ms-secondary-h));
+  --ms-secondary-200: oklch(var(--ms-l200) calc(var(--ms-secondary-c)*var(--ms-c200)) var(--ms-secondary-h));
+  --ms-secondary-300: oklch(var(--ms-l300) calc(var(--ms-secondary-c)*var(--ms-c300)) var(--ms-secondary-h));
+  --ms-secondary-400: oklch(var(--ms-l400) calc(var(--ms-secondary-c)*var(--ms-c400)) var(--ms-secondary-h));
+  --ms-secondary-500: oklch(var(--ms-l500) calc(var(--ms-secondary-c)*var(--ms-c500)) var(--ms-secondary-h));
+  --ms-secondary-600: oklch(var(--ms-l600) calc(var(--ms-secondary-c)*var(--ms-c600)) var(--ms-secondary-h));
+  --ms-secondary-700: oklch(var(--ms-l700) calc(var(--ms-secondary-c)*var(--ms-c700)) var(--ms-secondary-h));
+  --ms-secondary-800: oklch(var(--ms-l800) calc(var(--ms-secondary-c)*var(--ms-c800)) var(--ms-secondary-h));
+  --ms-secondary-900: oklch(var(--ms-l900) calc(var(--ms-secondary-c)*var(--ms-c900)) var(--ms-secondary-h));
+  --ms-secondary-950: oklch(var(--ms-l950) calc(var(--ms-secondary-c)*var(--ms-c950)) var(--ms-secondary-h));
+
+  --ms-success-50:  oklch(var(--ms-l50)  calc(var(--ms-success-c)*var(--ms-c50))  var(--ms-success-h));
+  --ms-success-100: oklch(var(--ms-l100) calc(var(--ms-success-c)*var(--ms-c100)) var(--ms-success-h));
+  --ms-success-200: oklch(var(--ms-l200) calc(var(--ms-success-c)*var(--ms-c200)) var(--ms-success-h));
+  --ms-success-300: oklch(var(--ms-l300) calc(var(--ms-success-c)*var(--ms-c300)) var(--ms-success-h));
+  --ms-success-400: oklch(var(--ms-l400) calc(var(--ms-success-c)*var(--ms-c400)) var(--ms-success-h));
+  --ms-success-500: oklch(var(--ms-l500) calc(var(--ms-success-c)*var(--ms-c500)) var(--ms-success-h));
+  --ms-success-600: oklch(var(--ms-l600) calc(var(--ms-success-c)*var(--ms-c600)) var(--ms-success-h));
+  --ms-success-700: oklch(var(--ms-l700) calc(var(--ms-success-c)*var(--ms-c700)) var(--ms-success-h));
+  --ms-success-800: oklch(var(--ms-l800) calc(var(--ms-success-c)*var(--ms-c800)) var(--ms-success-h));
+  --ms-success-900: oklch(var(--ms-l900) calc(var(--ms-success-c)*var(--ms-c900)) var(--ms-success-h));
+  --ms-success-950: oklch(var(--ms-l950) calc(var(--ms-success-c)*var(--ms-c950)) var(--ms-success-h));
+
+  --ms-warning-50:  oklch(var(--ms-l50)  calc(var(--ms-warning-c)*var(--ms-c50))  var(--ms-warning-h));
+  --ms-warning-100: oklch(var(--ms-l100) calc(var(--ms-warning-c)*var(--ms-c100)) var(--ms-warning-h));
+  --ms-warning-200: oklch(var(--ms-l200) calc(var(--ms-warning-c)*var(--ms-c200)) var(--ms-warning-h));
+  --ms-warning-300: oklch(var(--ms-l300) calc(var(--ms-warning-c)*var(--ms-c300)) var(--ms-warning-h));
+  --ms-warning-400: oklch(var(--ms-l400) calc(var(--ms-warning-c)*var(--ms-c400)) var(--ms-warning-h));
+  --ms-warning-500: oklch(var(--ms-l500) calc(var(--ms-warning-c)*var(--ms-c500)) var(--ms-warning-h));
+  --ms-warning-600: oklch(var(--ms-l600) calc(var(--ms-warning-c)*var(--ms-c600)) var(--ms-warning-h));
+  --ms-warning-700: oklch(var(--ms-l700) calc(var(--ms-warning-c)*var(--ms-c700)) var(--ms-warning-h));
+  --ms-warning-800: oklch(var(--ms-l800) calc(var(--ms-warning-c)*var(--ms-c800)) var(--ms-warning-h));
+  --ms-warning-900: oklch(var(--ms-l900) calc(var(--ms-warning-c)*var(--ms-c900)) var(--ms-warning-h));
+  --ms-warning-950: oklch(var(--ms-l950) calc(var(--ms-warning-c)*var(--ms-c950)) var(--ms-warning-h));
+
+  --ms-danger-50:  oklch(var(--ms-l50)  calc(var(--ms-danger-c)*var(--ms-c50))  var(--ms-danger-h));
+  --ms-danger-100: oklch(var(--ms-l100) calc(var(--ms-danger-c)*var(--ms-c100)) var(--ms-danger-h));
+  --ms-danger-200: oklch(var(--ms-l200) calc(var(--ms-danger-c)*var(--ms-c200)) var(--ms-danger-h));
+  --ms-danger-300: oklch(var(--ms-l300) calc(var(--ms-danger-c)*var(--ms-c300)) var(--ms-danger-h));
+  --ms-danger-400: oklch(var(--ms-l400) calc(var(--ms-danger-c)*var(--ms-c400)) var(--ms-danger-h));
+  --ms-danger-500: oklch(var(--ms-l500) calc(var(--ms-danger-c)*var(--ms-c500)) var(--ms-danger-h));
+  --ms-danger-600: oklch(var(--ms-l600) calc(var(--ms-danger-c)*var(--ms-c600)) var(--ms-danger-h));
+  --ms-danger-700: oklch(var(--ms-l700) calc(var(--ms-danger-c)*var(--ms-c700)) var(--ms-danger-h));
+  --ms-danger-800: oklch(var(--ms-l800) calc(var(--ms-danger-c)*var(--ms-c800)) var(--ms-danger-h));
+  --ms-danger-900: oklch(var(--ms-l900) calc(var(--ms-danger-c)*var(--ms-c900)) var(--ms-danger-h));
+  --ms-danger-950: oklch(var(--ms-l950) calc(var(--ms-danger-c)*var(--ms-c950)) var(--ms-danger-h));
+
+  --ms-info-50:  oklch(var(--ms-l50)  calc(var(--ms-info-c)*var(--ms-c50))  var(--ms-info-h));
+  --ms-info-100: oklch(var(--ms-l100) calc(var(--ms-info-c)*var(--ms-c100)) var(--ms-info-h));
+  --ms-info-200: oklch(var(--ms-l200) calc(var(--ms-info-c)*var(--ms-c200)) var(--ms-info-h));
+  --ms-info-300: oklch(var(--ms-l300) calc(var(--ms-info-c)*var(--ms-c300)) var(--ms-info-h));
+  --ms-info-400: oklch(var(--ms-l400) calc(var(--ms-info-c)*var(--ms-c400)) var(--ms-info-h));
+  --ms-info-500: oklch(var(--ms-l500) calc(var(--ms-info-c)*var(--ms-c500)) var(--ms-info-h));
+  --ms-info-600: oklch(var(--ms-l600) calc(var(--ms-info-c)*var(--ms-c600)) var(--ms-info-h));
+  --ms-info-700: oklch(var(--ms-l700) calc(var(--ms-info-c)*var(--ms-c700)) var(--ms-info-h));
+  --ms-info-800: oklch(var(--ms-l800) calc(var(--ms-info-c)*var(--ms-c800)) var(--ms-info-h));
+  --ms-info-900: oklch(var(--ms-l900) calc(var(--ms-info-c)*var(--ms-c900)) var(--ms-info-h));
+  --ms-info-950: oklch(var(--ms-l950) calc(var(--ms-info-c)*var(--ms-c950)) var(--ms-info-h));
+
+  --ms-default-50:  oklch(var(--ms-l50)  calc(var(--ms-default-c)*var(--ms-c50))  var(--ms-default-h));
+  --ms-default-100: oklch(var(--ms-l100) calc(var(--ms-default-c)*var(--ms-c100)) var(--ms-default-h));
+  --ms-default-200: oklch(var(--ms-l200) calc(var(--ms-default-c)*var(--ms-c200)) var(--ms-default-h));
+  --ms-default-300: oklch(var(--ms-l300) calc(var(--ms-default-c)*var(--ms-c300)) var(--ms-default-h));
+  --ms-default-400: oklch(var(--ms-l400) calc(var(--ms-default-c)*var(--ms-c400)) var(--ms-default-h));
+  --ms-default-500: oklch(var(--ms-l500) calc(var(--ms-default-c)*var(--ms-c500)) var(--ms-default-h));
+  --ms-default-600: oklch(var(--ms-l600) calc(var(--ms-default-c)*var(--ms-c600)) var(--ms-default-h));
+  --ms-default-700: oklch(var(--ms-l700) calc(var(--ms-default-c)*var(--ms-c700)) var(--ms-default-h));
+  --ms-default-800: oklch(var(--ms-l800) calc(var(--ms-default-c)*var(--ms-c800)) var(--ms-default-h));
+  --ms-default-900: oklch(var(--ms-l900) calc(var(--ms-default-c)*var(--ms-c900)) var(--ms-default-h));
+  --ms-default-950: oklch(var(--ms-l950) calc(var(--ms-default-c)*var(--ms-c950)) var(--ms-default-h));
+
+  /* ---------- 4. 实心色与 on-color 前景 ---------- */
+  /* foreground 按对比度计算选取：当前 7 色的 500 级均为中等偏亮，配近黑达 AA */
+  --ms-primary:var(--ms-primary-500);     --ms-primary-foreground:#17120b;
+  --ms-secondary:var(--ms-secondary-500); --ms-secondary-foreground:#17120b;
+  --ms-success:var(--ms-success-500);     --ms-success-foreground:#0b1710;
+  --ms-warning:var(--ms-warning-500);     --ms-warning-foreground:#1a1006;
+  --ms-danger:var(--ms-danger-500);       --ms-danger-foreground:#ffffff;
+  --ms-info:var(--ms-info-500);           --ms-info-foreground:#0a101a;
+  --ms-default:var(--ms-default-500);     --ms-default-foreground:#ffffff;
+
+  /* 变体矩阵用的 tint / 描边（每个色只需 100/200/300/400/600） */
+  --ms-primary-tint:var(--ms-primary-100);   --ms-primary-soft:var(--ms-primary-200);
+  --ms-primary-line:var(--ms-primary-300);   --ms-primary-ring:var(--ms-primary-400);
+  --ms-primary-hover:var(--ms-primary-600);
+  --ms-secondary-tint:var(--ms-secondary-100); --ms-secondary-soft:var(--ms-secondary-200);
+  --ms-secondary-line:var(--ms-secondary-300); --ms-secondary-ring:var(--ms-secondary-400);
+  --ms-secondary-hover:var(--ms-secondary-600);
+  --ms-success-tint:var(--ms-success-100);   --ms-success-soft:var(--ms-success-200);
+  --ms-success-line:var(--ms-success-300);   --ms-success-ring:var(--ms-success-400);
+  --ms-success-hover:var(--ms-success-600);
+  --ms-warning-tint:var(--ms-warning-100);   --ms-warning-soft:var(--ms-warning-200);
+  --ms-warning-line:var(--ms-warning-300);   --ms-warning-ring:var(--ms-warning-400);
+  --ms-warning-hover:var(--ms-warning-600);
+  --ms-danger-tint:var(--ms-danger-100);     --ms-danger-soft:var(--ms-danger-200);
+  --ms-danger-line:var(--ms-danger-300);     --ms-danger-ring:var(--ms-danger-400);
+  --ms-danger-hover:var(--ms-danger-600);
+  --ms-info-tint:var(--ms-info-100);         --ms-info-soft:var(--ms-info-200);
+  --ms-info-line:var(--ms-info-300);         --ms-info-ring:var(--ms-info-400);
+  --ms-info-hover:var(--ms-info-600);
+  --ms-default-tint:var(--ms-default-100);   --ms-default-soft:var(--ms-default-200);
+  --ms-default-line:var(--ms-default-300);   --ms-default-ring:var(--ms-default-400);
+  --ms-default-hover:var(--ms-default-600);
+
+  /* ---------- 5. 表面层级 / 文字 / 边框 ---------- */
+  /* 4 层背景靠 1-2% 感知明度递增分层，不靠黑框与 #000 拉开层次。
+     暗色只需翻转这组 L 值，手法与 77 级色阶一致。 */
+  --ms-surface-c:.006; --ms-surface-h:250;
+  --ms-surface-l0:.968;  /* bg       页面底 */
+  --ms-surface-l1:.978;  /* content2 悬停行 / 叠层 */
+  --ms-surface-l2:.988;  /* content1 卡片 / 面板 */
+  --ms-surface-l3:.995;  /* overlay  浮层 / 模态 */
+  --ms-bg:       oklch(var(--ms-surface-l0) var(--ms-surface-c) var(--ms-surface-h));
+  --ms-content2: oklch(var(--ms-surface-l1) var(--ms-surface-c) var(--ms-surface-h));
+  --ms-content1: oklch(var(--ms-surface-l2) var(--ms-surface-c) var(--ms-surface-h));
+  --ms-overlay:  oklch(var(--ms-surface-l3) var(--ms-surface-c) var(--ms-surface-h));
+  --ms-border:var(--ms-default-300);
+  --ms-foreground:#171b26;
+  --ms-foreground-muted:oklch(.56 .015 250);
+
+  /* 阴影中的黑是功能性黑（非黑框/黑底），单独收敛为 tone，聚焦时用于加深 */
+  --ms-shadow-tone:rgba(15,20,35,.10);
+  --ms-shadow-sm:0 1px 3px rgba(15,20,35,.08);
+  --ms-shadow-md:0 8px 24px rgba(15,20,35,.12);
+  --ms-shadow-lg:0 20px 60px rgba(15,20,35,.22);
+
+  /* ---------- 6. 圆角：5 档 + 运行时旋钮 ---------- */
+  --ms-radius-scale:1;
+  --ms-radius-xs:calc(4px  * var(--ms-radius-scale));
+  --ms-radius-sm:calc(8px  * var(--ms-radius-scale));
+  --ms-radius-md:calc(12px * var(--ms-radius-scale));
+  --ms-radius-lg:calc(16px * var(--ms-radius-scale));
+  --ms-radius-xl:calc(24px * var(--ms-radius-scale));
+
+  /* ---------- 7. 统一尺寸刻度（md = 38px） ---------- */
+  --ms-size-xs:28px; --ms-size-sm:32px; --ms-size-md:38px; --ms-size-lg:44px; --ms-size-xl:52px;
+  --ms-font-xs:11px; --ms-font-sm:12px; --ms-font-md:13px; --ms-font-lg:14px; --ms-font-xl:15px;
+  --ms-pad-xs:8px;   --ms-pad-sm:10px;  --ms-pad-md:12px;  --ms-pad-lg:16px;  --ms-pad-xl:20px;
+
+  /* ---------- 8. z-index 分层 ---------- */
+  --ms-z-dropdown:1000; --ms-z-sticky:1100; --ms-z-overlay:1200;
+  --ms-z-modal:1300;    --ms-z-toast:1400;  --ms-z-tooltip:1500;
+
+  /* ---------- 9. 动效 ---------- */
+  --ms-ease-standard:cubic-bezier(.2,0,0,1);
+  --ms-ease-out:cubic-bezier(0,0,.2,1);
+  --ms-ease-in:cubic-bezier(.4,0,1,1);
+  --ms-ease-emphasized:cubic-bezier(.34,1.3,.64,1);
+  --ms-dur-fast:150ms; --ms-dur-base:200ms; --ms-dur-slow:300ms; --ms-dur-exit:120ms;
+
+  /* ---------- 10. 微观质感（高定细则的令牌化） ----------
+     一组「微观手感」变量。组件只消费，不写死任何数值。 */
+
+  /* 10.1 聚焦：禁描边，改双环阴影 + 加深投影（满足 WCAG 2.4.7 焦点可见） */
+  --ms-focus-ring-1:2px;   /* 内环宽度 */
+  --ms-focus-ring-2:5px;   /* 外环总宽度 */
+  /* 双环的具体组合在 ms-ui.css 的变体矩阵中完成：
+     自定义属性在定义它的元素上就会替换 var()，若写在 :root 会被固定为 primary，
+     拿不到元素自身的 data-color 局部色。此处只给参数。 */
+
+  /* 10.2 字重档位：非可变字体下按档位降级，等价于暗色字重整体下调 */
+  --ms-weight-medium:500;
+  --ms-weight-semibold:600;
+  --ms-weight-bold:700;
+  --ms-weight-heavy:800;
+
+  /* 10.3 数字排版：等宽数字，避免统计/评分/日期刷新时抖动 */
+  --ms-numeric:tabular-nums lining-nums;
+
+  /* 10.4 折叠：Grid 0fr → 1fr */
+  --ms-collapse-dur:var(--ms-dur-base);
+  --ms-collapse-ease:var(--ms-ease-standard);
+
+  /* 10.5 弹簧曲线（CSS 无原生 spring，用等效 cubic-bezier 近似） */
+  --ms-spring-drag:cubic-bezier(.22,1,.36,1);   /* 1200/80 高刚度零回弹 */
+  --ms-spring-like:cubic-bezier(.34,1.56,.64,1);/* 380/18 低阻尼微弹 */
+
+  /* 10.6 流式渐显（待接 LLM 场景启用） */
+  --ms-dur-reveal:120ms;
+  --ms-reveal-stagger:30ms;
+  --ms-reveal-blur:6px;
+
+  /* 10.7 复制反馈自隐时长 */
+  --ms-dur-copy:2500ms;
+}
+
+/* ============================================================
+   暗色模式：整条色阶翻转 + 表面/文字/边框换值。
+   组件样式一行都不用改。
+   ============================================================ */
+.ms-dark, .ms-dark body{
+  --ms-l50:.245;  --ms-l100:.335; --ms-l200:.425; --ms-l300:.515;
+  --ms-l400:.600; --ms-l500:.680; --ms-l600:.748; --ms-l700:.820;
+  --ms-l800:.888; --ms-l900:.945; --ms-l950:.972;
+  --ms-c50:.50; --ms-c100:.65; --ms-c200:.78; --ms-c300:.90;
+  --ms-c400:1;   --ms-c500:1;   --ms-c600:.95; --ms-c700:.82;
+  --ms-c800:.65; --ms-c900:.45; --ms-c950:.25;
+
+  /* 微明度 4 层整组翻转：暗底在下、浮层在上，层间差约 2% */
+  --ms-surface-l0:.178; --ms-surface-l1:.200; --ms-surface-l2:.222; --ms-surface-l3:.242;
+  --ms-border:var(--ms-default-300);
+  --ms-foreground:#e8ecf4;
+  --ms-foreground-muted:oklch(.70 .015 250);
+
+  --ms-shadow-tone:rgba(0,0,0,.45);
+  --ms-shadow-sm:0 1px 3px rgba(0,0,0,.4);
+  --ms-shadow-md:0 8px 24px rgba(0,0,0,.45);
+  --ms-shadow-lg:0 20px 60px rgba(0,0,0,.6);
+
+  /* 暗色字重降一档：字体栈为非可变字体，写 560/660 会被回退，故用档位映射 */
+  --ms-weight-medium:400;
+  --ms-weight-semibold:500;
+  --ms-weight-bold:600;
+  --ms-weight-heavy:700;
+
+  /* 暗色下实心 500 级不变，前景保持；仅微调危险/中性为更亮的白 */
+  --ms-danger-foreground:#ffffff;
+  --ms-default-foreground:#ffffff;
+}
+
+/* ============================================================
+   Base layer（可选但默认提供）：重置 + 页面底 + 滚动条 + 焦点 + 动效降级
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--ms-bg);
+  color:var(--ms-foreground);
+  font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+  font-size:14px;line-height:1.5;
+  font-variant-numeric:var(--ms-numeric);  /* 数字等宽，统计/评分刷新不抖 */
+  text-wrap:pretty;                        /* 中英混排标题避免孤字，中文正文无副作用 */
+  -webkit-font-smoothing:antialiased;
+  transition:background var(--ms-dur-base) var(--ms-ease-standard),
+             color var(--ms-dur-base) var(--ms-ease-standard);
+}
+:focus-visible{outline:2px solid var(--ms-primary-ring);outline-offset:2px}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:var(--ms-default-300);border-radius:9px;border:2px solid var(--ms-bg)}
+::-webkit-scrollbar-track{background:transparent}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important}
+}

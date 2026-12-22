@@ -3,7 +3,7 @@
 ## 书籍 book
 
 id:
-cover_portrait:
+cover_portrait: // 竖向封面
 original_title:
 translated_title:
 alias_title:[""]
@@ -30,8 +30,8 @@ createdAt / updatedAt
 ## 视频 video
 
 id:
-cover_portrait:
-cover_landscape:
+cover_portrait: // 竖向封面
+cover_landscape: // 横向封面
 original_title:
 translated_title:
 alias_title:[""]
