@@ -1,175 +1,128 @@
-# 组件规范 · Components
+# MySavefiles UI 组件规格
 
-> 39 个组件，8 个为领域专属。组件名用 `Ms*` 作概念标识，HTML 用 `ms-*` 类名 + `data-*` 属性驱动，无框架依赖。
-> 变体矩阵与尺寸刻度取自 `tokens.md`，此处只描述组件特有的属性与状态。
+39 个组件：30 通用 + 9 领域。全部规格以 `index.html` 陈列室为可交互实例。
+约定：类名 `.ms-*`；变体用 `data-*` 属性正交组合；状态用 ARIA 属性表达。
 
-## 1. 通用约定
+## 1. 正交变体矩阵
 
-### 1.1 正交变体矩阵
+| 轴 | 取值 | 说明 |
+|---|---|---|
+| color | primary / neutral / success / warning / error / info / book / video / game / audio | `[data-color]` 一处映射 `--ms-c-*`，所有组件共享 |
+| variant | solid / bordered / light / flat / ghost | 实心 / 描边 / 浅底 / 浅底+内描边 / 透明 |
+| size | xs 28 / sm 32 / md 40 / lg 48 / xl 56 | 共享 `--ms-size-*`，同尺寸控件像素级同高 |
+| rounded | none / sm 6 / md 10 / lg 14 / full | `--ms-radius-scale` 旋钮全局缩放 |
 
-所有可着色组件共享同一套矩阵（借鉴 KunUI）：
+- 矩阵适用家族：`.ms-btn`、`.ms-tag`、`.ms-badge`、`.ms-vocab__chip`。
+- warning 实心自动切换「浅色底 + 深字」（杏黄亮度离群，见 tokens.md §2.6）。
+- 暗色实心自动切 400 档深底白字，组件无感知。
 
-| 维度 | 取值 |
-| --- | --- |
-| `color` | `primary` `secondary` `success` `warning` `danger` `info` `default` |
-| `variant` | `solid`（实心）`bordered`（描边）`light`（文字 + tint 悬停）`flat`（浅 tint）`shadow`（实心 + 投影） |
-| `size` | `xs` `sm` `md` `lg` `xl` |
-| `rounded` | `xs` `sm` `md` `lg` `xl`（缺省跟随全局 `md`） |
+## 2. 状态矩阵（每个交互组件必须全部定义）
 
-写法：`<button class="ms-btn" data-color="success" data-variant="flat" data-size="sm">`。
-实心变体自动使用 `--ms-<color>-foreground` 作为文字色，保证 WCAG AA。
+| 状态 | 实现 | 可访问性 |
+|---|---|---|
+| 默认 | 变体渲染 | 对比度达标（实测见 tokens.md §2.5） |
+| 悬停 | hover 档位移一档 | 与默认态可区分 |
+| 按下 | `translateY(1px)`（按钮） | 与悬停可区分 |
+| 聚焦可见 | 双环阴影（2px surface + 4px 当前色） | ≥3:1，禁裸 `outline:none` |
+| 禁用 | `opacity .6` + `pointer-events:none` | 同时 `disabled` / `aria-disabled` |
+| 加载 | 按钮宽度锁定 + 旋转指示 | `data-loading` + `aria-busy` |
+| 错误 | 错误色边框 + 图标 + 文字 | `aria-invalid` + `aria-describedby` |
+| 空 | 图标 + 说明 + 引导行动 | 文案指出下一步 |
 
-### 1.2 通用状态
+## 3. 通用组件（30）
 
-`disabled` / `loading` / `error` / `readonly` 在所有表单与按钮上表现一致：
-- `loading` 保留标签宽度，不让一行按钮中途回流。
-- `error` 用 `danger` 描边 + `MsFieldError` 文案；`description`（辅助说明）在有 `error` 时隐藏。
-- 聚焦**不改变描边颜色**，改用 `--ms-focus-shadow` 的内外双环 + 加深投影；双环本身即焦点可见指示（WCAG 2.4.7），`:focus-visible` 的 outline 兜底保留。环色随 `data-color` 变化，因为组合定义在变体矩阵层而非 `:root`。
+| # | 组件 | 类 | 规格要点 |
+|---|---|---|---|
+| 1 | Button | `.ms-btn` | 5 变体 × 5 尺寸；图标左置间距 8px；单行省略 |
+| 2 | IconButton | `.ms-btn--icon` | 正方形，**必须 `aria-label`** |
+| 3 | Link | `.ms-link` | 语义链接色，hover 下划线 |
+| 4 | Input | `.ms-input` | 与按钮同尺寸刻度；标签持久可见，禁 placeholder 当标签 |
+| 5 | Textarea | `.ms-textarea` | min-height，`resize: vertical` |
+| 6 | Select | `.ms-select` | 原生语义 + 自绘箭头 |
+| 7 | Checkbox | `.ms-checkbox` | 原生 input + 自绘对勾 |
+| 8 | Radio | `.ms-radio` | 原生 input + 圆点 |
+| 9 | Switch | `.ms-switch` | track/thumb，回弹曲线 |
+| 10 | Slider | `.ms-slider` | `--ms-slider-val` 填充进度，JS 同步 |
+| 11 | Tabs | `.ms-tabs` `.ms-tab` | `role=tablist`，方向键切换，激活下划线 |
+| 12 | Breadcrumb | `.ms-breadcrumb` | `aria-current="page"` |
+| 13 | Pagination | `.ms-pagination` | 当前页实心 |
+| 14 | Dropdown | `.ms-dropdown` | Esc/外点关闭，打开聚焦首项 |
+| 15 | Steps | `.ms-steps` | done/active/todo，`aria-current="step"` |
+| 16 | Alert | `.ms-alert` | 4 语义色 + 图标 + 标题，`role=status/alert` |
+| 17 | Toast | `.ms-toast` | `MsUI.toast()`，自动消失，`aria-live` |
+| 18 | Modal | `.ms-modal` | 焦点陷阱：打开聚焦、Esc 关、归还焦点 |
+| 19 | Drawer | `.ms-drawer` | 侧滑 320px，遮罩关闭 |
+| 20 | Tooltip | `[data-tooltip]` | 纯 CSS 属性驱动 |
+| 21 | Progress | `.ms-progress` | `role=progressbar` + aria-valuenow |
+| 22 | Skeleton | `.ms-skeleton` | 尺寸与真实内容一致防布局偏移 |
+| 23 | Card | `.ms-card` | header/body/footer；`--interactive` 上浮 |
+| 24 | Table | `.ms-table` | 包裹 `.ms-table-wrap` 横向滚动 |
+| 25 | Badge | `.ms-badge` | 矩阵家族，可带圆点 |
+| 26 | Tag | `.ms-tag` | SP tag 七色走 data-color；普通 tag 灰（对应 tags.md） |
+| 27 | Avatar | `.ms-avatar` | 4 尺寸，字/图两态 |
+| 28 | Empty | `.ms-empty` | 图标 + 标题 + 说明 + 行动按钮 |
+| 29 | Collapse | `.ms-collapse` | Grid 0fr→1fr 无测量动画，`inert` 管理焦点 |
+| 30 | Divider | `.ms-divider` | 可选带文字 |
 
-### 1.3 图标
+## 4. 领域组件（9）
 
-`MsIcon` 从内联 SVG registry 渲染，`body` 用 `currentColor`，继承文字色；**运行时绝不联网**。未知名字渲染为空而不是发请求。项目内置约 24 个图标（导航、媒体类型、状态、操作），与 KunUI 的 bundled-icon 思路一致。
+### 31. MsCover `.ms-cover`
+三规格纵横比，与数据模型一一对应：
+| data-ratio | 比例 | 媒体 |
+|---|---|---|
+| portrait | 2:3 | book（竖版） |
+| landscape | 16:9 | video / game（横版） |
+| square | 1:1 | audio（方形） |
+无封面：类型色微光占位 + 首字；`.ms-cover__type` 角标带类型图标。
 
----
+### 32. MsWorkCard `.ms-work-card`
+| data-layout | 结构 | 场景 |
+|---|---|---|
+| compact | 封面在上 + 标题在下 | shelf 网格视图；超长标题两行后**虚化渐隐**（mask-image） |
+| sparse | 竖封面左 + 标题右上 + 简介右下 | shelf 列表视图 |
+meta 行挂 MsStatusBadge + 评分（等宽数字）。
 
-## 2. 基础组件
+### 33. MsStatusBadge `.ms-status-badge`
+`data-status="want|doing|done|abandoned"` → 想做/在做/已做/弃坑。颜色 + 圆点 + 文字三重表达，绝不单独用色。
 
-| 组件 | 关键属性 / 状态 | 说明 |
-| --- | --- | --- |
-| `MsButton` | `color/variant/size/rounded`, `loading`, `disabled`, `isIconOnly`, `iconPosition`, `fullWidth`, `href` | 主操作；`isIconOnly` 为与文字按钮等高的正方形；`href` 存在时渲染为 `<a>` 但保持按钮外观 |
-| `MsButtonGroup` | `orientation: horizontal\|vertical` | 合并相邻按钮接触处的圆角，形成分段控制器 |
-| `MsIcon` | `name`, `size` | 内联 SVG，继承 `currentColor` |
-| `MsCard` | `color`, `variant`, `href` | `content1` 表面；传入 href 时整卡可点 |
-| `MsDivider` | `orientation`, `label` | 分隔线 |
-| `MsBadge` / `MsChip` / `MsTag` | `color`, `variant`, `closable` | Badge 数字角标；Chip 可关闭；Tag 只读词条（词库、标签） |
-| `MsKbd` | `variant=plain` | 键帽，用于快捷键提示 |
-| `MsNull` | `title`, `caption`, `icon` | 空状态，带吉祥物位；架子无在架作品、无记录时使用 |
-| `MsProgress` | `variant: linear\|striped\|gradient\|circle`, `value`, `indeterminate` | 导入进度、内容量进度 |
-| `MsSkeleton` | `variant: text\|circle\|rect` | 配合 `MsSkeletonSwap` 交叉淡入，`motion-safe` 才动 |
+### 34. MsStatusPicker `.ms-status-picker`
+互斥按下组，实现「在架语义」：选中即入架；**再点当前项 = 清空 = 下架**（退回纯档案）。触发 `ms:change` 事件，`detail.value` 为空串即下架。
 
----
+### 35. MsLogItem `.ms-log-item`
+日记条目：头部日期（等宽数字）+ 可选评分，comment 非空、`pre-wrap` 保留换行。一作多条（追更短记 / 完结总评各自独立）。
 
-## 3. 表单组件
+### 36. MsVocabPicker `.ms-vocab`
+词库点选 + 当场扩充：chip `aria-pressed` 切换；「+ 新词条」变输入框，回车入库并选中，触发 `ms:vocab` 事件。对应 works 模型 categories/style/genre/tags 的「预设词库点选 + 可当场扩充」。
 
-| 组件 | 关键属性 / 状态 | 说明 |
-| --- | --- | --- |
-| `MsInput` | `label`, `description`, `error`, `size`, `isClearable`, `isInvalid`, `revealPassword`, `required`, `#prefix/#suffix` | 统一 `description`（不用各自的 helperText）；密码可切换明文 |
-| `MsTextarea` | 同上 + `autoGrow`, `maxLength` | 感想输入（`log.comment` 非空，长短不限） |
-| `MsSelect` | `options`, `multiple`, `searchable`, `clearable`, `error`, `size` | 状态选择、媒体类型筛选；异步数据源下为**已选值保留最后一次见到的 option**，避免标签丢失 |
-| `MsTagInput` | `value[]`, `suggestions`, `allowCreate` | 逗号 / 回车录入词条 |
-| **`MsVocabPicker`** | `vocab: categories\|style\|genre\|tags`, `value[]`, `onCreate` | **高定**：「预设词库点选 + 当场扩充」，新词写回词库数组（词库本身是存档数据，随文件迁移） |
-| `MsRating` | `value: 1-10`, `nullable`, `size` | **高定**：10 分制（`log.rating` 1-10 可空），非通用 5 星；可空 = 不评分也是合法记录 |
-| `MsSwitch` / `MsCheckBox` | `checked`, `indeterminate`, `disabled` | 设置项、批量选择 |
-| `MsFileInput` | `accept`, `multiple`, `maxSize` | 封面图（jpg/png/webp/gif）、存档导入；超尺寸自动压缩、坏图给提示 |
-| `MsSearch` | `placeholder`, `shortcut` | 顶栏常驻搜索框，聚焦后展开结果面板；配 `MsKbd` 显快捷键 |
+### 37. MsRating `.ms-rating`
+10 分制 pip 条，**可空**：再点当前分清空回「未评分」；「清空」按钮同效。`data-readonly="true"` 用于展示。触发 `ms:rating` 事件。对应 logs 模型 `rating 1-10 可空`。
 
----
+### 38. MsSaveIndicator `.ms-save-indicator`
+`data-state="saved|saving|error"`：绿点常亮 / 杏黄脉冲 / 红点。对应「数据是真实文件」的写入反馈。
 
-## 4. 导航组件
+### 39. MsViewToggle `.ms-view-toggle`
+compact / sparse 互斥切换（不允许全空），驱动 shelf 页两种视图。
 
-| 组件 | 关键属性 / 状态 | 说明 |
-| --- | --- | --- |
-| `MsNavItem` | `icon`, `current`, `stacked`, `badge` | `current` 时 `flat` + `aria-current="page"`，否则 `light`；侧栏四项（总览/架子/作品库/设置） |
-| `MsTab` | `variant`, `orientation`, `items` | 媒体类型 tab、设置分区 tab |
-| `MsBreadcrumb` | `items` | 顶栏路径 |
-| `MsPagination` | `page`, `total`, `pageSize` | 作品库总表分页 |
-| **`MsViewToggle`** | `view: compact\|sparse` | **高定**：直接对应 `page/shelf.md` 的两种视图切换 |
+## 5. 组件 → 页面 / 数据模型映射
 
----
+| 页面 | 主要组件 | 数据模型 |
+|---|---|---|
+| home | Button（goto） | — |
+| shelf | MsWorkCard、MsViewToggle、Tabs、MsStatusBadge、MsStatusPicker、Empty | shelves（status） |
+| work | MsWorkCard、Table、Badge、Tag、Pagination、Dropdown | works（四表） |
+| detail | MsCover、MsStatusPicker、MsLogItem、MsRating、Tag、Collapse、MsVocabPicker | works + shelves + logs |
+| setting | Input、Select、Switch、Button（导入/导出）、MsSaveIndicator、Alert | 存档文件 |
 
-## 5. 浮层与反馈
+## 6. 行为层 API（`window.MsUI`）
 
-| 组件 | 关键属性 / 状态 | 说明 |
-| --- | --- | --- |
-| `MsTooltip` | `text`, `position`, `showArrow`, `shortcut`, `delayShow` | 悬停 / 聚焦提示；可追加键帽 |
-| `MsDropdown` | `items`, `separator`, `shortcut` | 行内操作菜单 |
-| `MsModal` | `open`, `initialFocus`, `returnFocus` | teleport 到 body、焦点陷阱、锁滚动、Esc 关闭；用于录入 / 编辑 / 写记录 |
-| `MsDrawer` | `placement`, `size` | 详情侧滑（可选） |
-| `MsMessage` | `type`, `duration`, `position` | 命令式 toast + 单个 provider；保存成功、已下架、坏档拒绝等反馈 |
-| **`MsCollapse`** | `open`, `data-collapse` 触发器 | **质感组件**：Grid `0fr → 1fr` 折叠，无需测量高度；内层 `min-height:0;overflow:hidden`，隐藏时加 `inert` 阻止 Tab 聚焦；`aria-expanded` 同步 |
-| **`MsCopy`** | `data-copy` 文本 / `data-copy-target` 选择器 | **质感组件**：复制成功后图标变对勾，`--ms-dur-copy`（2500ms）后自隐；`navigator.clipboard` 不可用时降级 `execCommand`，抛 `ms:copy` 事件 |
+| 方法 | 用途 |
+|---|---|
+| `MsUI.icon(name)` | 内联 SVG（registry 24 枚，绝不联网） |
+| `MsUI.setTheme('light'\|'dark')` / `getTheme()` | 主题切换，持久化 |
+| `MsUI.toast(msg, {color, duration})` | 轻提示 |
+| `MsUI.openLayer(id)` / `closeLayer(el)` | Modal / Drawer |
+| `MsUI.setRating(el, value)` | 评分 |
+| `MsUI.revealText(el, text)` | 流式逐字渐显（预留：LLM 生成简介） |
+| `MsUI.init(root)` | 增量初始化（动态插入的 DOM） |
 
----
-
-## 6. 领域组件（高定核心）
-
-这一组是通用组件库不会提供的，直接映射 `design-docs/` 的设计决策。
-
-### 6.1 `MsCover` — 封面
-
-对应 `data-model/work.md` 的 `cover_portrait` / `cover_landscape` / `cover_square`。
-
-| 属性 | 取值 |
-| --- | --- |
-| `spec` | `portrait` 2:3（book 竖封、video/game 竖封）、`landscape` 16:10（video/game 横封）、`square` 1:1（audio） |
-| `type` | `book\|video\|game\|audio` → 角标语义色 |
-| `status` | 右上角状态圆点（消费 2.2 的状态色） |
-| `rating` | 右下角评分角标 |
-| `fallback` | 无图时按标题哈希生成 OKLCH 渐变 + 标题文字，**绝不依赖外链图片** |
-
-### 6.2 `MsWorkCard` — 作品卡
-
-对应 `page/shelf.md` 与 `page/work.md` 的两种陈列形态。
-
-| 形态 | 结构 |
-| --- | --- |
-| `compact` | 封面在上 + 名字在下；**超出 card 的名字渐隐消失**（`mask-image`，不做省略号）；下方一行放评分或作者 |
-| `sparse` | 封面在左 + 名字在右上 + 简介在右下（`-webkit-line-clamp:2`）；底部放状态徽章、标签、评分 |
-
-### 6.3 `MsStatusBadge` — 状态徽章
-
-`status`（want/doing/done/abandoned）+ `type`（媒体类型）→ 自动得到语义色与本地化措辞（见 `tokens.md §2.2`）。这是「状态措辞按类型本地化」的唯一实现点，避免各页面各写一套映射。
-
-### 6.4 `MsStatusPicker` — 状态设置
-
-对应决策 1「在架 ⇔ 有 status」：设置 status 即入架，清空即下架，**没有"移除"操作**。组件含一个「下架」选项，选中后作品退回纯档案、仍留在 work 中。配套提示决策 2「在架作品不可从 work 删除」。
-
-### 6.5 `MsLogItem` / 记录时间线
-
-对应 `data-model/log.md`：一条记录 = `rating`(1-10 可空) + `comment`(**非空**) + `date`(自动生成)。
-时间线按 date 倒序，支持一作多条（追更短记、通关总评、二周目感想各自独立）。没有感想时**不提供"仅评分"的保存入口** —— 评分等有话时一起写。
-
-### 6.6 `MsStatCard` — 统计卡
-
-总览页的作品总数 / 进行中 / 已完成 / 记录条数，带语义色进度条。
-
-### 6.7 `MsSaveIndicator` — 存档状态指示
-
-对应「数据主权」：显示 `存档已保存 · 本地` + 存档路径，配状态点。导出 / 导入 / 保存失败 / 坏档拒绝时切换语义色与文案（错误处理见 specs §7：明确报错并阻止关闭提示，不静默丢弃）。
-
-### 6.8 `MsVocabPicker`
-
-见 §3。高定原因是决策 4：categories / style / 体裁 / tags 均为「预设词库点选 + 可当场扩充」，且**词库本身是存档数据的一部分，随存档迁移**。
-
----
-
-## 7. 组件 → 页面 / 数据模型对照
-
-| 页面 / 层 | 主要用到的组件 |
-| --- | --- |
-| home | `MsStatCard` `MsCard` `MsLogItem` `MsSaveIndicator` `MsButton` |
-| shelf | `MsTab` `MsViewToggle` `MsSelect` `MsSearch` `MsWorkCard` `MsCover` `MsStatusBadge` `MsNull` |
-| work | `MsInput/Search` `MsTab` `MsPagination` `MsSelect`(状态) `MsButton` `MsDropdown` `MsTag` |
-| detail | `MsCover` `MsStatusPicker` `MsMetaGrid` `MsTag` `MsLogItem` `MsModal` |
-| setting | `MsModal`(录入表单) `MsVocabPicker` `MsFileInput` `MsButton`(导出/导入) `MsMessage` |
-| work 层 | `MsCover` `MsTag` `MsVocabPicker` |
-| shelf 层 | `MsStatusBadge` `MsStatusPicker` |
-| log 层 | `MsRating` `MsTextarea` `MsLogItem` |
-
----
-
-## 8. 质感细则的落点
-
-微观手感的数值全部在 `ms-tokens.css §10`（规范见 `tokens.md §9`），组件层只做消费，不写死任何颜色、时长或字重数值。
-
-| 细则 | 组件层落点 |
-| --- | --- |
-| 1–3% 微明度 4 层 | 所有 `background:var(--ms-content1/content2/overlay)` 与 `body` 的 `--ms-bg` |
-| 聚焦禁描边 + 双环阴影 | `.ms-control` / `.ms-affix` / `.ms-search` / `.ms-taginput` / `.ms-vocab` / `.ms-switch` 的 `:focus(-within)` 统一 `box-shadow:var(--ms-focus-shadow)` |
-| 暗色字重降档 | 所有 `font-weight` 改用 `--ms-weight-*`；暗色由令牌覆盖，组件无 `dark:` 分支 |
-| 数字锁 tabular-nums | `body` 全局 + 统计 / 评分 / 日期 / 键帽 / 分页显式声明 |
-| 正文 text-wrap:pretty | `body` 全局，`.ms-log-text` / `.ms-work-brief` 显式声明 |
-| Grid 折叠 | `MsCollapse`（`.ms-accordion` 为容器，`.ms-collapse-head` 为触发器） |
-| 复制对勾 2.5s 自隐 | `MsCopy`（`.ms-copy-btn` + `.ms-copy-slot` 内图标同位切换） |
-| 流式渐显（备用） | `MsUI.revealText(el, text)`，接 LLM 生成文本时调用 |
-| 弹簧曲线（备用） | `--ms-spring-drag` / `--ms-spring-like`，等拖拽排序或点赞场景启用 |
+事件：`ms:rating`、`ms:vocab`、`ms:change`（status/view 组），均 bubbles。

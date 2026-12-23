@@ -1,93 +1,63 @@
-# MySavefiles UI · 项目高定组件库
+# MySavefiles UI
 
-> 参考 [KunUI](https://ui.kungal.com) 的设计体系，为 MySavefiles 定制的一套轻量组件规范与实现。
-> 命名前缀 `Ms`，CSS 变量前缀 `--ms-`，暗色类 `.ms-dark`。
+MySavefiles（我的存档）的定制 UI 组件库。零依赖、框架无关：纯 CSS 令牌 + 纯 CSS 组件样式 + 原生 JS 行为层。将来无论选哪种技术架构，渲染层都可以整体替换，令牌与变体矩阵不变。
 
-## 1. 为什么要"高定"，而不是直接用 KunUI
+**版本 2.0.0 · 视觉方向：青玉书房**（2026-12-23 全新设计，替代 1.x 琥珀金版）
 
-KunUI 是「专为 ACGN 网站设计的现代无头组件库」，和本项目记录游戏 / 动漫 / 小说 / 影视的调性天然契合。但直接引入并不合适：
+## 三条架构原则
 
-| KunUI 的现实 | 本项目的现实 |
-| --- | --- |
-| Vue 3 / Nuxt 4 渲染层，依赖 Tailwind v4 | 架构方案（A 真文件 / B 本地服务+SQLite）**尚未拍板**，不能绑框架 |
-| 89 个组件，含 Chat、Lightbox、Markdown 等 | 单用户、单机、纯手动录入，用不上社区与富文本组件 |
-| AGPL-3.0 | 项目愿景是「数据主权」，依赖越少越好 |
-| 语义色面向 Galgame 社区 | 需要表达四种状态、四类媒体、封面三规格 |
+1. **令牌先行**：全部视觉语言收敛为纯 CSS 设计令牌（`ms-tokens.css` 是唯一事实源），任何渲染层消费同一套变量；组件内出现裸色值/裸像素即缺陷。
+2. **正交变体矩阵**：`color × variant × size × rounded`。`[data-color]` 一处映射服务所有组件；所有控件共享一条 `--ms-size-*` 尺寸刻度，同尺寸控件像素级同高对齐。
+3. **分层与克制**：令牌 → 核心工具类 → 组件三层，不多不少；图标一律内联 SVG registry，绝不联网；暗色模式靠一个根类 `.ms-dark` 切换（翻转明度梯度 + 覆盖语义层）。
 
-所以采取**借体系、不借代码**的做法：把 KunUI 最值得学的三件事搬过来，其余按项目重新裁剪。
+## 视觉方向：青玉书房
 
-## 2. 从 KunUI 借鉴了什么
+| 决策 | 取值 | 理由 |
+|---|---|---|
+| 主色 | 青玉 teal（OKLCH hue 192） | 「存档/收藏」需要安静、可久看的颜色；与旧版琥珀金明确区隔 |
+| 中性色 | 暖纸灰（hue 85，低彩度） | 书房纸感，页面像一层薄纸而不是塑料 |
+| 表面层级 | 四档微明度（l0–l3） | 靠明度差分层，不靠粗边框与重阴影 |
+| 媒体类型色 | book 赭 / video 茜 / game 靛 / audio 藤紫 | 四类媒体各有一个可识别色相，贯穿封面占位、角标、徽标 |
+| 状态语义 | 想做→info / 在做→warning / 已做→success / 弃坑→neutral | 与 shelves 数据模型一一对应，颜色永远配圆点 + 文字 |
 
-1. **令牌先行**：视觉语言收敛成纯 CSS 设计令牌（`@kungal/ui-tokens` 的思路），任何渲染层都消费同一套变量。
-2. **正交变体矩阵**：`color × variant × size × rounded`，组件共享一套尺寸刻度，同尺寸控件能像素级对齐。
-3. **分层与克制**：令牌 → 核心工具类 → 组件；图标内联 SVG、绝不联网；暗色模式靠一个根类切换。
+色板用 OKLCH 感知均匀生成：10 条色阶共享同一条明度梯度与彩度梯度，暗色只翻转梯度数组，77 个色阶自动翻转，无需逐条 dark 覆盖。
 
-具体对应关系：
+## 文件
 
-| KunUI | 本项目 | 说明 |
-| --- | --- | --- |
-| 7 语义色 × 11 级 OKLCH 色阶 | 同体系，语义色重定 | 见 `tokens.md §2` |
-| on-color 由对比度生成 / WCAG AA | 同约束 | 实心配色明暗两模式均 ≥ AA |
-| 5-bucket radius + `--kun-radius-scale` | `--ms-radius-scale` | 运行时旋钮，全站圆角实时可调 |
-| 统一 size `xs…xl`，md=38px | 照搬刻度 | 表单控件与按钮同行对齐 |
-| `ease-kun-*` / `--kun-dur-*` | `--ms-ease-*` / `--ms-dur-*` | 尊重 `prefers-reduced-motion` |
-| `solid/bordered/light/flat/shadow` | 照搬 5 种 variant | 组件视觉语言统一 |
-| `kun-dark-mode` | `.ms-dark` | 根元素切类 |
-| bundled inline SVG icons | 内联 SVG registry | 离线可用，不请求 Iconify |
-| `KunNull` 吉祥物 / `KunRating` | `MsNull` / `MsRating` | 保留 ACGN 气质，但改为空状态与 10 分制 |
+| 文件 | 职责 |
+|---|---|
+| `ms-tokens.css` | **唯一视觉事实源**：原始值层（OKLCH 梯度）→ 语义层 → 组件层变量；`.ms-dark` 暗色覆盖 |
+| `ms-ui.css` | 组件样式，只消费令牌；`data-color/variant/size/rounded` 正交注入 |
+| `ms-ui.js` | 行为层：内联 SVG registry、主题切换、dropdown/modal/drawer/toast/tabs/collapse/rating/vocab/status picker、渐显。暴露 `window.MsUI` |
+| `index.html` | 组件陈列室：全部令牌与组件可视化，可交互（明暗切换、圆角旋钮） |
+| `tokens.md` | 令牌规范文档（含对比度实测表） |
+| `components.md` | 39 个组件规格 + 变体矩阵 + 页面/数据模型映射 |
 
-## 3. 高定了什么
-
-- **语义色重定**：以「存档 / 档案」气质取代社区感，`primary` 为琥珀金，四种状态各有专属语义色（详见 `tokens.md §2.2`）。
-- **领域组件**：通用组件库不会有的 `MsCover`、`MsWorkCard`、`MsStatusBadge`、`MsStatusPicker`、`MsLogItem`、`MsVocabPicker`、`MsSaveIndicator`、`MsViewToggle`。它们直接对应 `design-docs/page/` 与 `design-docs/data-model/` 的定义。
-- **状态本地化**：`want/doing/done/abandoned` 按媒体类型显示不同措辞（游戏=想玩/在玩/通关/弃坑，书籍=想读/在读/读完/弃读…），这是 `MsStatusBadge` 的内建职责。
-- **封面三规格**：portrait 2:3 / landscape 16:10 / square 1:1，对应 book / video·game / audio 的封面字段。
-- **词库点选 + 当场扩充**：`MsVocabPicker` 内建「预设词库点选 + 可当场扩充」，呼应 `design-docs/0.md` 决策 4（词库本身是存档数据）。
-- **微观质感令牌化**：微明度分层、聚焦双环、暗色字重降档、等宽数字、Grid 折叠、复制对勾自隐等手感细则，全部收敛到 `ms-tokens.css` 的一组变量，组件层只消费（见 `tokens.md §9`）。加细节而不让样式散落，是这套分层架构的直接收益。
-
-## 4. 设计原则（沿用项目原则，冲突时前者胜）
-
-1. **数据主权** —— 零外部依赖、零网络请求、零账号，纯 CSS/JS，离线可用。
-2. **迁移无损** —— 组件库只有 3 个静态文件，随存档一起复制即可。
-3. **低门槛** —— 浏览器打开 `index.html` 就能看到全部组件效果，不需要构建。
-4. **克制** —— 组件按项目页面裁剪，不做同步 / 社区 / 移动端优先。
-
-## 5. 目录
-
-```
-design-docs/ui/
-├── README.md       本文件：定位、借鉴点、高定点、原则、使用方式
-├── tokens.md       设计令牌规范：色阶、表面、圆角、尺寸、层级、动效、暗色、微观质感
-├── components.md   组件规范：清单、变体矩阵、每个组件的 API 与状态
-├── ms-tokens.css   令牌实现（纯 CSS，零依赖，唯一视觉事实源）
-├── ms-ui.css       组件样式实现（只消费令牌）
-├── ms-ui.js        交互增强（浮层、提示、消息、标签输入、评分、折叠、复制、渐显）
-└── index.html      组件陈列室：参考 KunUI 文档站布局的可视化 showcase
-```
-
-分层与 KunUI 一致：**`ms-tokens.css` 是唯一视觉事实源**，`ms-ui.css` 不得写死颜色，`ms-ui.js` 只管行为不管外观。
-
-## 6. 使用方式
+## 使用
 
 ```html
-<link rel="stylesheet" href="ms-tokens.css" />
-<link rel="stylesheet" href="ms-ui.css" />
+<link rel="stylesheet" href="ms-tokens.css">
+<link rel="stylesheet" href="ms-ui.css">
 <script src="ms-ui.js" defer></script>
+
+<!-- 一个按钮 = 类 + 正交属性 -->
+<button class="ms-btn" data-variant="solid" data-color="primary" data-size="md" data-rounded="md">入架</button>
 ```
 
-- 暗色：在 `<html>` 或 `<body>` 加 `ms-dark` 类。
-- 圆角：调 `--ms-radius-scale`（默认 `1`，可 `0` ~ `1.5`），全站实时生效。
-- 换肤：只覆盖 `--ms-<color>-500` 等色相变量即可重定品牌色，不必改组件。
-- 架构确定后：若选方案 A（纯静态），可直接复用；若选方案 B（本地服务），CSS 原样保留，仅把 `ms-ui.js` 的行为层换成 Vue/React 组件即可 —— 令牌与变体矩阵不变，视觉天然一致。
+- 暗色：`<html class="ms-dark">`，或 `MsUI.setTheme('dark')`（自动持久化 + 跟随系统）。
+- 圆角全局旋钮：`document.documentElement.style.setProperty('--ms-radius-scale', '1.5')`。
+- 图标：`<i data-icon="book"></i>`（初始化自动替换为内联 SVG），或 `MsUI.icon('book')`。
 
-## 7. 组件总览
+## 组件总览（39）
 
-| 分类 | 组件 |
-| --- | --- |
-| 基础 | `MsButton` `MsIcon` `MsCard` `MsDivider` `MsBadge` `MsChip` `MsTag` `MsKbd` `MsNull` `MsProgress` `MsSkeleton` |
-| 表单 | `MsInput` `MsTextarea` `MsSelect` `MsTagInput` `MsVocabPicker` `MsRating` `MsSwitch` `MsCheckBox` `MsFileInput` `MsSearch` |
-| 导航 | `MsNavItem` `MsTab` `MsBreadcrumb` `MsPagination` `MsViewToggle` |
-| 浮层与反馈 | `MsTooltip` `MsDropdown` `MsModal` `MsDrawer` `MsMessage` `MsCollapse` `MsCopy` |
-| 领域（高定） | `MsCover` `MsWorkCard` `MsStatusBadge` `MsStatusPicker` `MsLogItem` `MsStatCard` `MsSaveIndicator` |
+**通用（30）**：Button、IconButton、Link、Input、Textarea、Select、Checkbox、Radio、Switch、Slider、Tabs、Breadcrumb、Pagination、Dropdown、Steps、Alert、Toast、Modal、Drawer、Tooltip、Progress、Skeleton、Card、Table、Badge、Tag、Avatar、Empty、Collapse、Divider。
 
-共 39 个，其中 8 个为领域专属组件。详见 `components.md`。
+**领域（9）**：MsCover（三规格封面）、MsWorkCard（compact/sparse）、MsStatusBadge、MsStatusPicker（设置即入架/清空即下架）、MsLogItem、MsVocabPicker（词库点选+当场扩充）、MsRating（10 分制可空）、MsSaveIndicator、MsViewToggle。
+
+## 设计红线
+
+- 组件内禁止裸色值、裸像素字号/圆角/阴影——全部 `var(--ms-*)`。
+- 状态不得仅靠颜色表达（一律配图标/圆点/文字）。
+- 禁止 `outline: none` 无替代：聚焦 = 双环阴影（内环切开背景 + 外环当前色），outline 仅兜底。
+- 触摸目标 ≥ 44px（`lg` 尺寸起）；数字密集场景一律 `tabular-nums`。
+- 尊重 `prefers-reduced-motion`。

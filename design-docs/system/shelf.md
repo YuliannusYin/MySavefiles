@@ -2,7 +2,7 @@
 
 ## add shelf // 添加
 
-1. 
+1. 用户可以在 ''
 
 ## remove shelf // 移除
 
