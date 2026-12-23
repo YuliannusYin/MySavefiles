@@ -1,4 +1,4 @@
-# log
+# logs design // 记录数据库模型设计
 
 id
 workId

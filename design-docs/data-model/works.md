@@ -1,6 +1,6 @@
-# 作品数据模型 work // 存档案 作品层
+# works design // 作品数据库模型设计 # 存档案 作品层 
 
-## 书籍 book
+## books // 书籍类表
 
 id // 作品唯一标识
 cover_portrait // 竖向封面
@@ -29,7 +29,7 @@ distributor // 发行方
 createdAt // 创建时间
 updatedAt // 更新时间
 
-## 视频 video
+## videos //  视频类表
 
 id // 作品唯一标识
 cover_portrait // 竖向封面
@@ -56,7 +56,7 @@ distributor // 发行方
 createdAt // 创建时间
 updatedAt // 更新时间
 
-## 游戏 game
+## games // 游戏类表
 
 id // 作品唯一标识
 cover_portrait // 竖向封面
@@ -79,11 +79,10 @@ detail // 详情
 author // 作者
 producer // 制作方
 publisher // 发行方
-
 createdAt // 创建时间
 updatedAt // 更新时间
 
-## 音频 audio
+## audios // 音频类表
 
 id // 作品唯一标识
 cover_square // 方形封面
