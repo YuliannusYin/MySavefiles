@@ -8,10 +8,11 @@
 2. Logo + 文本: "主页"
 3. Logo + 文本: "总藏馆"
 4. Logo + 文本: "我的书架"
-5. Logo + 文本: "管理面板"
-6. Logo + 文本: "设置"
+5. Logo + 文本: "动态页"
+6. Logo + 文本: "管理面板"
+7. Logo + 文本: "设置"
 
-其中1、2、3、4导航项靠顶，5、6导航项靠底。
+其中1、2、3、4、5导航项靠顶，6、7导航项靠底。
 
 ## Function Design // 功能设计
 
@@ -20,5 +21,6 @@
 - 点击 "导航项2": 跳转至 主页(Page: "Home")
 - 点击 "导航项3": 跳转至 总藏馆(Page: "The Complete Collection")
 - 点击 "导航项4": 跳转至 我的书架(Page: "My Library")
-- 点击 "导航项5": 跳转至 管理面板(Page: "Admin Panel")
-- 点击 "导航项6": 跳转至 设置(Page: "Setting")
+- 点击 "导航项5": 跳转至 动态页(Page: "Dynamic")
+- 点击 "导航项6": 跳转至 管理面板(Page: "Admin Panel")
+- 点击 "导航项7": 跳转至 设置(Page: "Setting")
