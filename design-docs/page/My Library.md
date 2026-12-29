@@ -1,4 +1,4 @@
-# My Library page design // "我的书架" 页面设计
+# My Library page design // "我的书架" 页面设计文档
 
 ## Layout Design // 布局设计
 

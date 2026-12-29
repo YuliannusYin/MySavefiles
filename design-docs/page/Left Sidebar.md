@@ -17,7 +17,7 @@
 ## Function Design // 功能设计
 
 - 固定侧边栏，不随页面滚动而滚动
-- 点击 "导航项1": 
+- 点击 "导航项1": 跳转至 默认页(Page: "Default")
 - 点击 "导航项2": 跳转至 主页(Page: "Home")
 - 点击 "导航项3": 跳转至 总藏馆(Page: "The Complete Collection")
 - 点击 "导航项4": 跳转至 我的书架(Page: "My Library")
